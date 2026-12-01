@@ -681,8 +681,8 @@ async function main() {
     { key: 'contact_email', value: 'suyashfoodindustries@gmail.com', description: 'Business email address' },
     { key: 'business_address', value: 'Aakanksha Building, Shop-1, Near Regional Hospital, Opposite HP Gas Office, Solan, Himachal Pradesh – 173212', description: 'Headquarters physical address' },
     { key: 'announcement_text', value: '🌿 Authentic Himalayan Produce from Solan, HP • Direct Farm Sourcing • Enquire on WhatsApp for Retail & Wholesale', description: 'Header announcement bar notification' },
-    { key: 'instagram_url', value: 'https://www.instagram.com/suyashfoodindustries', description: 'Official Instagram profile' },
-    { key: 'facebook_url', value: 'https://www.facebook.com/suyashfoodindustries', description: 'Official Facebook page' },
+    { key: 'instagram_url', value: 'https://www.instagram.com/suyashfoodindustries?avpt=dWM2MGxkbDMwdTM4', description: 'Official Instagram profile' },
+    { key: 'facebook_url', value: 'https://www.facebook.com/share/1FV1psvW8n/', description: 'Official Facebook page' },
     { key: 'default_whatsapp_message', value: 'Hello Suyash Food Industries, I would like to enquire about your authentic Himalayan products.', description: 'Default template for general WhatsApp enquiries' },
   ];
 

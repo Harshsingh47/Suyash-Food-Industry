@@ -68,7 +68,8 @@ export function buildOrganizationSchema() {
     },
     sameAs: [
       'https://wa.me/919805565679',
-      'https://www.instagram.com/suyashfoodindustries',
+      'https://www.instagram.com/suyashfoodindustries?avpt=dWM2MGxkbDMwdTM4',
+      'https://www.facebook.com/share/1FV1psvW8n/',
     ],
   };
 }
