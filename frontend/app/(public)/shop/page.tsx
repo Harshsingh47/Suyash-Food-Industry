@@ -14,6 +14,7 @@ import {
 import ProductCard from '@/components/product/ProductCard';
 import ComboSection from '@/components/product/ComboSection';
 import QuickViewModal from '@/components/product/QuickViewModal';
+import PageHeader from '@/components/layout/PageHeader';
 import { fetchApi } from '@/lib/api';
 
 export default function ShopPage() {
@@ -93,16 +94,17 @@ export default function ShopPage() {
         
         {/* Header Breadcrumb & Title */}
         <div className="mb-8">
-          <div className="text-xs font-semibold text-gold-dark uppercase tracking-wider mb-1 flex items-center gap-1.5">
-            <Mountain className="w-3.5 h-3.5" />
-            <span>Solan Mountain Sourced</span>
-          </div>
-          <h1 className="font-serif text-3xl sm:text-4xl text-forest font-bold">
-            Shop Authentic Himalayan Produce
-          </h1>
-          <p className="text-xs sm:text-sm text-charcoal/70 mt-1 max-w-2xl">
-            Browse our complete catalogue of unpolished staples, cold-pressed oils, and artisanal mountain treats. Select items to enquire via WhatsApp.
-          </p>
+          <PageHeader
+            eyebrow="Solan Mountain Sourced"
+            title="Shop Authentic Himalayan Produce"
+            description="Browse our complete catalogue of unpolished staples, cold-pressed oils, and artisanal mountain treats. Select items to enquire via WhatsApp."
+            breadcrumbs={[
+              { label: 'Home', href: '/' },
+              { label: 'Shop Catalogue' },
+            ]}
+            statsBadge={`${products.length} Products • ${categories.length} Collections`}
+            whatsappText="Hello Suyash Food Industries, I would like to enquire about your Himalayan product catalogue."
+          />
         </div>
 
         {/* Search & Mobile Filter Bar */}

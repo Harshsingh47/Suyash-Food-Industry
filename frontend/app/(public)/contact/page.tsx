@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { MapPin, Phone, Mail, MessageCircle, Send, CheckCircle2, Clock, ShieldCheck } from 'lucide-react';
+import PageHeader from '@/components/layout/PageHeader';
 import { fetchApi } from '@/lib/api';
 
 export default function ContactPage() {
@@ -62,17 +63,17 @@ export default function ContactPage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         
         {/* Header */}
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="text-xs font-bold text-gold-dark uppercase tracking-widest">
-            We’d Love to Hear From You
-          </span>
-          <h1 className="font-serif text-3xl sm:text-4xl text-forest font-bold">
-            Let’s Connect
-          </h1>
-          <p className="text-xs sm:text-sm text-charcoal/70">
-            Have a question or looking for premium Himalayan food products? Contact Suyash Food Industries for product inquiries, wholesale requirements, or customer support.
-          </p>
-        </div>
+        <PageHeader
+          eyebrow="We’d Love to Hear From You"
+          title="Let’s Connect"
+          description="Have a question or looking for premium Himalayan food products? Contact Suyash Food Industries for product inquiries, wholesale requirements, or customer support."
+          breadcrumbs={[
+            { label: 'Home', href: '/' },
+            { label: 'Contact & Wholesale' },
+          ]}
+          align="center"
+          whatsappText="Hello Suyash Food Industries, I have an enquiry regarding your Himalayan products."
+        />
 
         {/* Contact Split */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

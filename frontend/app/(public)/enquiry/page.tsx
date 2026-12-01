@@ -16,6 +16,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { useEnquiry } from '@/context/EnquiryContext';
+import PageHeader from '@/components/layout/PageHeader';
 import { fetchApi } from '@/lib/api';
 
 export default function EnquiryPage() {
@@ -99,17 +100,18 @@ export default function EnquiryPage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
-        <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
-          <div className="inline-flex items-center gap-1.5 bg-cream text-forest px-3.5 py-1 rounded-full text-xs font-semibold border border-beige">
-            <ShoppingBag className="w-3.5 h-3.5" />
-            <span>Product Enquiry System (No Online Payment Required)</span>
-          </div>
-          <h1 className="font-serif text-3xl sm:text-4xl text-forest font-bold">
-            My Product Enquiry
-          </h1>
-          <p className="text-xs sm:text-sm text-charcoal/70">
-            Review your selected Himalayan products and send your enquiry. Our team in Solan, HP will contact you promptly with availability, batch freshness, and wholesale/retail rates.
-          </p>
+        <div className="mb-10">
+          <PageHeader
+            eyebrow="Product Enquiry System • No Online Payment Required"
+            title="My Product Enquiry"
+            description="Review your selected Himalayan products and send your enquiry. Our team in Solan, HP will contact you promptly with availability, batch freshness, and wholesale/retail rates."
+            breadcrumbs={[
+              { label: 'Home', href: '/' },
+              { label: 'Shop', href: '/shop' },
+              { label: 'My Enquiry' },
+            ]}
+            align="center"
+          />
         </div>
 
         {/* Submission Success Screen */}

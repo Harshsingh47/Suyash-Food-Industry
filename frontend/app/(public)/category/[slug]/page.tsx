@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Mountain } from 'lucide-react';
 import ProductCard from '@/components/product/ProductCard';
+import PageHeader from '@/components/layout/PageHeader';
 import { ApiError, fetchApi } from '@/lib/api';
 import { SITE_URL, buildBreadcrumbSchema } from '@/lib/seo';
 
@@ -134,40 +135,33 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-charcoal/60 mb-6">
-          <Link href="/" className="hover:text-forest transition">Home</Link>
-          <span aria-hidden="true">/</span>
-          <Link href="/shop" className="hover:text-forest transition">Shop</Link>
-          <span aria-hidden="true">/</span>
-          <span className="text-forest font-semibold" aria-current="page">{category.name}</span>
-        </nav>
-
-        {/* Category Hero Banner */}
-        <div className="bg-gradient-to-r from-forest to-deep-green text-white rounded-3xl p-8 sm:p-12 mb-12 shadow-xl relative overflow-hidden">
-          <div className="max-w-2xl space-y-3">
-            <div className="inline-flex items-center gap-1.5 bg-gold/20 text-gold-light px-3 py-1 rounded-full text-xs font-semibold">
-              <Mountain className="w-3.5 h-3.5" />
-              <span>Himalayan Collection</span>
-            </div>
-            <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold">
-              {category.name}
-            </h1>
-            <p className="text-xs sm:text-sm text-cream/80 leading-relaxed">
-              {category.description || 'Pristine mountain produce sourced directly from Solan, Himachal Pradesh.'}
-            </p>
-          </div>
-        </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        {/* Redesigned Himalayan Editorial Category Header */}
+        <PageHeader
+          eyebrow="Himalayan Collection"
+          title={category.name}
+          description={
+            category.description ||
+            'Pristine mountain produce sourced directly from Solan, Himachal Pradesh.'
+          }
+          breadcrumbs={[
+            { label: 'Home', href: '/' },
+            { label: 'Shop', href: '/shop' },
+            { label: category.name },
+          ]}
+          imageUrl={category.imageUrl}
+          imageAlt={category.name}
+          statsBadge={`${products.length} ${products.length === 1 ? 'Product' : 'Products'} Available`}
+          whatsappText={`Hello Suyash Food Industries, I would like to enquire about your ${category.name} collection.`}
+        />
 
         {/* Product Listing */}
-        <div className="space-y-6">
-          <div className="flex items-center justify-between text-xs text-charcoal/70">
+        <div className="bg-white/85 backdrop-blur-md rounded-3xl border border-beige/90 p-5 sm:p-7 shadow-card space-y-6">
+          <div className="flex items-center justify-between text-xs text-charcoal/70 border-b border-beige/70 pb-3">
             <div>
               Showing <span className="font-bold text-forest">{products.length}</span> authentic products
             </div>
-            <Link href="/shop" className="text-xs font-semibold text-forest hover:underline">
+            <Link href="/shop" prefetch={false} className="text-xs font-semibold text-forest hover:underline">
               View All Categories →
             </Link>
           </div>

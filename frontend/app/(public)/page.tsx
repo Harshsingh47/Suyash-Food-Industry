@@ -273,7 +273,7 @@ export default async function HomePage() {
                 <span>SAROJ’S HERITAGE ELIXIR</span>
               </div>
 
-              <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
+              <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white">
                 100% Pure Cold-Pressed <br />
                 <span className="text-gold">Wild Apricot Oil (Chuli)</span>
               </h2>

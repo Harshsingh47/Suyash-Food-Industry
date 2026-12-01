@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Mountain, Clock, User, ArrowRight, Sparkles } from 'lucide-react';
+import PageHeader from '@/components/layout/PageHeader';
 import { fetchApi } from '@/lib/api';
 import { SITE_URL, buildBreadcrumbSchema, buildArticleSchema } from '@/lib/seo';
 
@@ -92,17 +93,16 @@ export default async function BlogPage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         
         {/* Header */}
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="text-xs font-bold text-gold-dark uppercase tracking-widest">
-            Himalayan Living & Wellness
-          </span>
-          <h1 className="font-serif text-3xl sm:text-4xl text-forest font-bold">
-            Mountain Recipes & Herbal Wisdom
-          </h1>
-          <p className="text-xs sm:text-sm text-charcoal/70">
-            Read guides, culinary traditions, and nutrition facts written by our Himalayan sourcing team and food specialists.
-          </p>
-        </div>
+        <PageHeader
+          eyebrow="Himalayan Living & Wellness"
+          title="Mountain Recipes & Herbal Wisdom"
+          description="Read guides, culinary traditions, and nutrition facts written by our Himalayan sourcing team and food specialists."
+          breadcrumbs={[
+            { label: 'Home', href: '/' },
+            { label: 'Blog & Recipes' },
+          ]}
+          align="center"
+        />
 
         {/* Blog Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
