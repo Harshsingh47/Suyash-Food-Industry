@@ -183,6 +183,7 @@ export default async function HomePage() {
             <Link
               key={cat.slug}
               href={`/category/${cat.slug}`}
+              prefetch={false}
               className="group bg-white/85 backdrop-blur-md rounded-2xl border border-beige/80 overflow-hidden shadow-card hover:shadow-soft hover:bg-white/95 transition-all duration-300 p-4 sm:p-5 flex flex-col justify-between"
             >
               <div className="aspect-square relative rounded-xl overflow-hidden bg-cream mb-4">

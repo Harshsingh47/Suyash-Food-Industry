@@ -75,7 +75,7 @@ export default function ProductCard({
       
       {/* Image Container with Badges */}
       <div className="relative aspect-square w-full overflow-hidden bg-cream/40">
-        <Link href={`/product/${product.slug}`} className="block w-full h-full">
+        <Link href={`/product/${product.slug}`} prefetch={false} className="block w-full h-full">
           <Image
             src={mainImage}
             alt={product.name}
@@ -128,7 +128,7 @@ export default function ProductCard({
           </div>
 
           {/* Product Title */}
-          <Link href={`/product/${product.slug}`}>
+          <Link href={`/product/${product.slug}`} prefetch={false}>
             <h3 className="font-serif font-bold text-sm sm:text-base text-forest group-hover:text-forest-light transition-colors line-clamp-1">
               {product.name}
             </h3>
