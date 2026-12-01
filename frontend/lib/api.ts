@@ -1,10 +1,23 @@
 const RAW_API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 const API_BASE_URL = RAW_API_URL.replace(/\/+$/, '');
 
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+const RETRYABLE_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
+
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export async function fetchApi<T = any>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
   const url = `${API_BASE_URL}${cleanEndpoint}`;
-  
+
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(options.headers as Record<string, string>),
@@ -17,9 +30,8 @@ export async function fetchApi<T = any>(endpoint: string, options: RequestInit =
     }
   }
 
-  const isMutationOrAuth =
-    Boolean(options.method && options.method.toUpperCase() !== 'GET') ||
-    Boolean(headers['Authorization']);
+  const method = (options.method || 'GET').toUpperCase();
+  const isMutationOrAuth = method !== 'GET' || Boolean(headers['Authorization']);
 
   const fetchOptions: RequestInit = {
     ...options,
@@ -34,30 +46,61 @@ export async function fetchApi<T = any>(endpoint: string, options: RequestInit =
     (fetchOptions as any).next = { revalidate: 120 };
   }
 
-  try {
-    let res: Response;
+  const maxAttempts = method === 'GET' ? 3 : 1;
+  let lastError: any = null;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      res = await fetch(url, fetchOptions);
-    } catch (netErr: any) {
-      // If fetching localhost failed in Node.js SSR (e.g. IPv6 vs IPv4 loopback mismatch on Windows), retry on 127.0.0.1
-      if (url.includes('localhost') && typeof window === 'undefined') {
-        const fallbackUrl = url.replace('localhost', '127.0.0.1');
-        res = await fetch(fallbackUrl, fetchOptions);
-      } else {
-        throw netErr;
+      const attemptOptions: RequestInit = {
+        ...fetchOptions,
+        signal:
+          options.signal ||
+          (typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal
+            ? AbortSignal.timeout(8000)
+            : undefined),
+      };
+
+      let res: Response;
+      try {
+        res = await fetch(url, attemptOptions);
+      } catch (netErr: any) {
+        if (url.includes('localhost') && typeof window === 'undefined') {
+          const fallbackUrl = url.replace('localhost', '127.0.0.1');
+          res = await fetch(fallbackUrl, attemptOptions);
+        } else {
+          throw netErr;
+        }
+      }
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ message: res.statusText }));
+        const apiErr = new ApiError(
+          err.message || `Request failed with status ${res.status}`,
+          res.status
+        );
+        if (method === 'GET' && RETRYABLE_STATUSES.has(res.status) && attempt < maxAttempts) {
+          lastError = apiErr;
+          await delay(300 * attempt);
+          continue;
+        }
+        throw apiErr;
+      }
+
+      return await res.json();
+    } catch (error: any) {
+      lastError = error;
+      if (error instanceof ApiError && !RETRYABLE_STATUSES.has(error.status)) {
+        throw error;
+      }
+      if (attempt < maxAttempts) {
+        await delay(300 * attempt);
+        continue;
       }
     }
-
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({ message: res.statusText }));
-      throw new Error(err.message || `Request failed with status ${res.status}`);
-    }
-
-    return await res.json();
-  } catch (error: any) {
-    console.error(`API Error on ${url}:`, error?.message || error);
-    throw error;
   }
+
+  console.error(`API Error on ${url}:`, lastError?.message || lastError);
+  throw lastError;
 }
 
 export function buildWhatsAppUrl(phone: string, text: string): string {

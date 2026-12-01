@@ -107,6 +107,7 @@ export default function Header({ whatsappNumber = '+919805565679' }: HeaderProps
                     <Link
                       key={c.slug}
                       href={`/category/${c.slug}`}
+                      prefetch={false}
                       className="flex items-center justify-between px-3 py-2 text-xs font-medium text-charcoal rounded-lg hover:bg-cream hover:text-forest transition"
                       onClick={() => setCategoryDropdown(false)}
                     >
@@ -187,6 +188,7 @@ export default function Header({ whatsappNumber = '+919805565679' }: HeaderProps
                   <Link
                     key={c.slug}
                     href={`/category/${c.slug}`}
+                    prefetch={false}
                     className="text-sm text-charcoal/80 hover:text-forest py-1 flex items-center justify-between"
                     onClick={() => setMobileMenuOpen(false)}
                   >

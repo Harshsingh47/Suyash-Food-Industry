@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { cache } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ProductDetailClient from './ProductDetailClient';
-import { fetchApi } from '@/lib/api';
+import { ApiError, fetchApi } from '@/lib/api';
 import { SITE_URL, buildProductSchema, buildBreadcrumbSchema } from '@/lib/seo';
 
 export const revalidate = 120;
@@ -12,24 +12,35 @@ interface ProductPageProps {
   params: Promise<{ slug: string }>;
 }
 
-async function getProduct(slug: string) {
+const getProduct = cache(async (slug: string) => {
   try {
     const product = await fetchApi(`/products/slug/${slug}`);
-    return product;
+    return { product, isNotFound: false };
   } catch (err) {
-    return null;
+    if (err instanceof ApiError && err.status === 404) {
+      return { product: null, isNotFound: true };
+    }
+    return { product: null, isNotFound: false };
   }
-}
+});
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = await getProduct(slug);
+  const { product, isNotFound } = await getProduct(slug);
 
-  if (!product) {
+  if (isNotFound) {
     return {
       title: 'Product Not Found | Suyash Food Industries',
       description: 'The requested Himalayan product could not be located.',
       robots: { index: false, follow: true },
+    };
+  }
+
+  if (!product) {
+    return {
+      title: 'Himalayan Product | Suyash Food Industries',
+      description:
+        'Authentic Himalayan produce from Suyash Food Industries, Solan, Himachal Pradesh.',
     };
   }
 
@@ -77,10 +88,14 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const product = await getProduct(slug);
+  const { product, isNotFound } = await getProduct(slug);
+
+  if (isNotFound) {
+    notFound();
+  }
 
   if (!product) {
-    notFound();
+    throw new Error(`Temporarily unable to load product "${slug}". Please retry.`);
   }
 
   const productSchema = buildProductSchema(product);

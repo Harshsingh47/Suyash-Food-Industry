@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { cache } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Mountain } from 'lucide-react';
 import ProductCard from '@/components/product/ProductCard';
-import { fetchApi } from '@/lib/api';
+import { ApiError, fetchApi } from '@/lib/api';
 import { SITE_URL, buildBreadcrumbSchema } from '@/lib/seo';
 
 export const revalidate = 120;
@@ -13,24 +13,35 @@ interface CategoryPageProps {
   params: Promise<{ slug: string }>;
 }
 
-async function getCategory(slug: string) {
+const getCategory = cache(async (slug: string) => {
   try {
     const category = await fetchApi(`/categories/${slug}`);
-    return category;
+    return { category, isNotFound: false };
   } catch (err) {
-    return null;
+    if (err instanceof ApiError && err.status === 404) {
+      return { category: null, isNotFound: true };
+    }
+    return { category: null, isNotFound: false };
   }
-}
+});
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const category = await getCategory(slug);
+  const { category, isNotFound } = await getCategory(slug);
 
-  if (!category) {
+  if (isNotFound) {
     return {
       title: 'Category Not Found | Suyash Food Industries',
       description: 'The requested product collection could not be located.',
       robots: { index: false, follow: true },
+    };
+  }
+
+  if (!category) {
+    return {
+      title: 'Himalayan Collection | Suyash Food Industries',
+      description:
+        'Explore authentic Himalayan produce from Suyash Food Industries, Solan, Himachal Pradesh.',
     };
   }
 
@@ -73,10 +84,14 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
-  const category = await getCategory(slug);
+  const { category, isNotFound } = await getCategory(slug);
+
+  if (isNotFound) {
+    notFound();
+  }
 
   if (!category) {
-    notFound();
+    throw new Error(`Temporarily unable to load category "${slug}". Please retry.`);
   }
 
   const products = category.products || [];

@@ -104,13 +104,13 @@ export default function Footer() {
           <div>
             <h5 className="text-xs font-bold uppercase tracking-wider text-gold mb-4">Our Collections</h5>
             <ul className="space-y-2 text-xs text-cream/80">
-              <li><Link href="/category/himalayan-organic-staples" className="hover:text-gold transition">Himalayan Staples</Link></li>
-              <li><Link href="/category/apricot-oils" className="hover:text-gold transition">Apricot Oils (Chuli)</Link></li>
-              <li><Link href="/category/sarojs-heritage" className="hover:text-gold transition">Saroj’s Heritage</Link></li>
-              <li><Link href="/category/dimples-jar" className="hover:text-gold transition">Dimple’s Jar Ghee & Jam</Link></li>
-              <li><Link href="/category/nilansh-gold" className="hover:text-gold transition">Nilansh Gold Mix</Link></li>
-              <li><Link href="/category/dried-gourmet-flakes" className="hover:text-gold transition">Dried Gourmet & Apples</Link></li>
-              <li><Link href="/category/wellness-superfood-range" className="hover:text-gold transition">Wellness & Sattu</Link></li>
+              <li><Link href="/category/himalayan-organic-staples" prefetch={false} className="hover:text-gold transition">Himalayan Staples</Link></li>
+              <li><Link href="/category/apricot-oils" prefetch={false} className="hover:text-gold transition">Apricot Oils (Chuli)</Link></li>
+              <li><Link href="/category/sarojs-heritage" prefetch={false} className="hover:text-gold transition">Saroj’s Heritage</Link></li>
+              <li><Link href="/category/dimples-jar" prefetch={false} className="hover:text-gold transition">Dimple’s Jar Ghee & Jam</Link></li>
+              <li><Link href="/category/nilansh-gold" prefetch={false} className="hover:text-gold transition">Nilansh Gold Mix</Link></li>
+              <li><Link href="/category/dried-gourmet-flakes" prefetch={false} className="hover:text-gold transition">Dried Gourmet & Apples</Link></li>
+              <li><Link href="/category/wellness-superfood-range" prefetch={false} className="hover:text-gold transition">Wellness & Sattu</Link></li>
             </ul>
           </div>
 
@@ -118,14 +118,14 @@ export default function Footer() {
           <div>
             <h5 className="text-xs font-bold uppercase tracking-wider text-gold mb-4">Quick Links</h5>
             <ul className="space-y-2 text-xs text-cream/80">
-              <li><Link href="/shop" className="hover:text-gold transition">Shop Catalogue</Link></li>
-              <li><Link href="/about" className="hover:text-gold transition">About Our Sourcing (परंपरा)</Link></li>
-              <li><Link href="/enquiry" className="hover:text-gold transition">My Enquiry List</Link></li>
-              <li><Link href="/blog" className="hover:text-gold transition">Himalayan Recipes & Blog</Link></li>
-              <li><Link href="/contact" className="hover:text-gold transition">Contact & Wholesale</Link></li>
-              <li><Link href="/privacy-policy" className="hover:text-gold transition">Privacy Policy</Link></li>
-              <li><Link href="/return-policy" className="hover:text-gold transition">Return & Refund Policy</Link></li>
-              <li><Link href="/admin/login" className="hover:text-gold transition text-cream/50">Staff / Admin Login</Link></li>
+              <li><Link href="/shop" prefetch={false} className="hover:text-gold transition">Shop Catalogue</Link></li>
+              <li><Link href="/about" prefetch={false} className="hover:text-gold transition">About Our Sourcing (परंपरा)</Link></li>
+              <li><Link href="/enquiry" prefetch={false} className="hover:text-gold transition">My Enquiry List</Link></li>
+              <li><Link href="/blog" prefetch={false} className="hover:text-gold transition">Himalayan Recipes & Blog</Link></li>
+              <li><Link href="/contact" prefetch={false} className="hover:text-gold transition">Contact & Wholesale</Link></li>
+              <li><Link href="/privacy-policy" prefetch={false} className="hover:text-gold transition">Privacy Policy</Link></li>
+              <li><Link href="/return-policy" prefetch={false} className="hover:text-gold transition">Return & Refund Policy</Link></li>
+              <li><Link href="/admin/login" prefetch={false} className="hover:text-gold transition text-cream/50">Staff / Admin Login</Link></li>
             </ul>
           </div>
 
