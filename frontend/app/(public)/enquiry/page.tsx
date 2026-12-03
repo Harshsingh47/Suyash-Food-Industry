@@ -50,6 +50,17 @@ export default function EnquiryPage() {
       return;
     }
 
+    const phoneDigits = customerPhone.replace(/\D/g, '');
+    if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+      setFormError('Please enter a valid phone number (10-15 digits).');
+      return;
+    }
+
+    if (customerEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail.trim())) {
+      setFormError('Please enter a valid email address.');
+      return;
+    }
+
     if (items.length === 0) {
       setFormError('Your enquiry list is empty. Add products from the shop catalogue.');
       return;
@@ -64,6 +75,7 @@ export default function EnquiryPage() {
         customerEmail: customerEmail.trim() || undefined,
         customerCity: customerCity.trim() || undefined,
         customerMessage: customerMessage.trim() || undefined,
+        website: '',
         items: items.map((i) => ({
           productId: i.productId,
           variationId: i.variationId,
@@ -224,7 +236,9 @@ export default function EnquiryPage() {
                       <div className="flex items-center justify-between mt-3">
                         <div className="flex items-center border border-beige-dark/50 rounded-lg bg-white overflow-hidden shadow-xs">
                           <button
+                            type="button"
                             onClick={() => updateQuantity(item.productId, item.quantity - 1, item.variationId)}
+                            aria-label={`Decrease quantity for ${item.name}`}
                             className="px-2 py-1 text-xs text-charcoal hover:bg-cream transition"
                           >
                             <Minus className="w-3 h-3" />
@@ -233,7 +247,9 @@ export default function EnquiryPage() {
                             {item.quantity}
                           </span>
                           <button
+                            type="button"
                             onClick={() => updateQuantity(item.productId, item.quantity + 1, item.variationId)}
+                            aria-label={`Increase quantity for ${item.name}`}
                             className="px-2 py-1 text-xs text-charcoal hover:bg-cream transition"
                           >
                             <Plus className="w-3 h-3" />
@@ -300,10 +316,11 @@ export default function EnquiryPage() {
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="text-xs font-bold text-charcoal block mb-1">
+                  <label htmlFor="enquiry-customer-name" className="text-xs font-bold text-charcoal block mb-1">
                     Your Name <span className="text-terracotta">*</span>
                   </label>
                   <input
+                    id="enquiry-customer-name"
                     type="text"
                     required
                     placeholder="e.g. Ramesh Verma"
@@ -314,10 +331,11 @@ export default function EnquiryPage() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-charcoal block mb-1">
+                  <label htmlFor="enquiry-customer-phone" className="text-xs font-bold text-charcoal block mb-1">
                     Mobile Number (WhatsApp Preferred) <span className="text-terracotta">*</span>
                   </label>
                   <input
+                    id="enquiry-customer-phone"
                     type="tel"
                     required
                     placeholder="e.g. +91 98055 12345"
@@ -327,12 +345,13 @@ export default function EnquiryPage() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs font-bold text-charcoal block mb-1">
+                    <label htmlFor="enquiry-customer-city" className="text-xs font-bold text-charcoal block mb-1">
                       City / State
                     </label>
                     <input
+                      id="enquiry-customer-city"
                       type="text"
                       placeholder="e.g. Chandigarh, PB"
                       value={customerCity}
@@ -341,10 +360,11 @@ export default function EnquiryPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-charcoal block mb-1">
+                    <label htmlFor="enquiry-customer-email" className="text-xs font-bold text-charcoal block mb-1">
                       Email Address (Optional)
                     </label>
                     <input
+                      id="enquiry-customer-email"
                       type="email"
                       placeholder="e.g. name@email.com"
                       value={customerEmail}
@@ -355,12 +375,13 @@ export default function EnquiryPage() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-charcoal block mb-1">
+                  <label htmlFor="enquiry-customer-message" className="text-xs font-bold text-charcoal block mb-1">
                     Requirement Notes / Wholesale Quantity
                   </label>
                   <textarea
+                    id="enquiry-customer-message"
                     rows={3}
-                    placeholder="Special requests, wholesale bulk requirements, or preferred delivery dates..."
+                    placeholder="Special requests, wholesale requirements, or delivery dates..."
                     value={customerMessage}
                     onChange={(e) => setCustomerMessage(e.target.value)}
                     className="w-full text-xs p-3.5 rounded-xl border border-beige focus:outline-none focus:border-forest transition"

@@ -213,8 +213,10 @@ model EnquiryItem {
   id            String            @id @default(uuid())
   enquiryId     String
   enquiry       Enquiry           @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
-  productId     String
-  product       Product           @relation(fields: [productId], references: [id])
+  productId     String?
+  product       Product?          @relation(fields: [productId], references: [id])
+  comboOfferId  String?
+  comboOffer    ComboOffer?       @relation(fields: [comboOfferId], references: [id])
   variationId   String?
   variation     ProductVariation? @relation(fields: [variationId], references: [id])
   productName   String
@@ -283,6 +285,7 @@ model ComboOffer {
   updatedAt          DateTime         @updatedAt
 
   items              ComboOfferItem[]
+  enquiryItems       EnquiryItem[]
 
   @@index([isActive, isFeatured])
   @@index([slug])

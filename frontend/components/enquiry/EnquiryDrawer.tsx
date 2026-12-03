@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { 
@@ -32,12 +32,26 @@ export default function EnquiryDrawer({ businessWhatsApp = '+919805565679' }: En
     generateWhatsAppLink
   } = useEnquiry();
 
+  useEffect(() => {
+    if (!isDrawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isDrawerOpen, setIsDrawerOpen]);
+
   if (!isDrawerOpen) return null;
 
   const waLink = generateWhatsAppLink(businessWhatsApp);
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden">
+    <div
+      className="fixed inset-0 z-50 overflow-hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="My Enquiry List"
+    >
       {/* Backdrop */}
       <div 
         className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
@@ -58,8 +72,10 @@ export default function EnquiryDrawer({ businessWhatsApp = '+919805565679' }: En
                 </p>
               </div>
             </div>
-            <button 
+            <button
+              type="button"
               onClick={() => setIsDrawerOpen(false)}
+              aria-label="Close enquiry drawer"
               className="p-1.5 rounded-full hover:bg-beige text-charcoal/70 hover:text-charcoal transition"
             >
               <X className="w-5 h-5" />
@@ -117,10 +133,12 @@ export default function EnquiryDrawer({ businessWhatsApp = '+919805565679' }: En
                       >
                         {item.name}
                       </Link>
-                      <button 
+                      <button
+                        type="button"
                         onClick={() => removeItem(item.productId, item.variationId)}
                         className="text-charcoal/40 hover:text-terracotta p-0.5 transition"
                         title="Remove product"
+                        aria-label={`Remove ${item.name}`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -134,9 +152,11 @@ export default function EnquiryDrawer({ businessWhatsApp = '+919805565679' }: En
                       {/* Quantity Stepper */}
                       <div className="flex items-center border border-beige-dark/50 rounded-lg bg-white overflow-hidden shadow-xs">
                         <button
+                          type="button"
                           onClick={() => updateQuantity(item.productId, item.quantity - 1, item.variationId)}
                           className="px-2 py-0.5 text-xs text-charcoal hover:bg-cream transition"
                           title="Decrease"
+                          aria-label={`Decrease quantity for ${item.name}`}
                         >
                           <Minus className="w-3 h-3" />
                         </button>
@@ -144,9 +164,11 @@ export default function EnquiryDrawer({ businessWhatsApp = '+919805565679' }: En
                           {item.quantity}
                         </span>
                         <button
+                          type="button"
                           onClick={() => updateQuantity(item.productId, item.quantity + 1, item.variationId)}
                           className="px-2 py-0.5 text-xs text-charcoal hover:bg-cream transition"
                           title="Increase"
+                          aria-label={`Increase quantity for ${item.name}`}
                         >
                           <Plus className="w-3 h-3" />
                         </button>

@@ -71,29 +71,29 @@ export default function ProductCard({
   };
 
   return (
-    <div className="group bg-white/90 backdrop-blur-sm hover:bg-white rounded-2xl border border-beige/80 overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 flex flex-col h-full">
-      
-      {/* Image Container with Badges */}
-      <div className="relative aspect-square w-full overflow-hidden bg-cream/40">
+    <div className="group bg-white/95 backdrop-blur-sm hover:bg-white rounded-xl sm:rounded-2xl border border-beige/80 overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 flex flex-col h-full">
+
+      {/* Compact Image Container with Badges */}
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-cream/40">
         <Link href={`/product/${product.slug}`} prefetch={false} className="block w-full h-full">
           <Image
             src={mainImage}
             alt={product.name}
             fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
         </Link>
 
         {/* Badges Overlay */}
-        <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5 z-10">
+        <div className="absolute top-2 left-2 flex flex-col gap-1 z-10">
           {product.isBestSeller && (
-            <span className="bg-gold text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm flex items-center gap-1">
+            <span className="bg-gold text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider shadow-xs flex items-center gap-1">
               <Sparkles className="w-2.5 h-2.5" /> Best Seller
             </span>
           )}
           {hasDiscount && (
-            <span className="bg-terracotta text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">
+            <span className="bg-terracotta text-white text-[9px] font-bold px-2 py-0.5 rounded-full shadow-xs w-fit">
               {discountPercent}% OFF
             </span>
           )}
@@ -102,82 +102,88 @@ export default function ProductCard({
         {/* Quick View Button */}
         {onQuickView && (
           <button
+            type="button"
             onClick={(e) => {
               e.preventDefault();
               onQuickView(product);
             }}
-            className="absolute bottom-2.5 right-2.5 bg-white/90 hover:bg-white text-forest p-2 rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0"
+            aria-label={`Quick view ${product.name}`}
+            className="absolute bottom-2 right-2 bg-white/90 hover:bg-white text-forest p-1.5 rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-1.5 group-hover:translate-y-0"
             title="Quick View"
           >
-            <Eye className="w-4 h-4" />
+            <Eye className="w-3.5 h-3.5" />
           </button>
         )}
       </div>
 
-      {/* Content Section */}
-      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+      {/* Compact Content Section */}
+      <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between">
         <div>
           {/* Category & SKU */}
-          <div className="flex items-center justify-between text-[11px] text-charcoal/60 mb-1.5">
-            <span className="font-medium text-gold-dark truncate max-w-[150px]">
+          <div className="flex items-center justify-between gap-1 text-[10px] text-charcoal/60 mb-1">
+            <span className="font-medium text-gold-dark truncate">
               {product.category?.name || 'Himalayan Produce'}
             </span>
-            <span className="font-mono text-[10px] bg-cream px-2 py-0.5 rounded text-forest font-semibold">
+            <span className="font-mono text-[9px] bg-cream px-1.5 py-0.5 rounded text-forest font-semibold shrink-0">
               {product.sku}
             </span>
           </div>
 
           {/* Product Title */}
           <Link href={`/product/${product.slug}`} prefetch={false}>
-            <h3 className="font-serif font-bold text-sm sm:text-base text-forest group-hover:text-forest-light transition-colors line-clamp-1">
+            <h3 className="font-serif font-bold text-xs sm:text-sm text-forest group-hover:text-forest-light transition-colors line-clamp-1">
               {product.name}
             </h3>
           </Link>
 
-          {/* Pack Weight / Size */}
-          <p className="text-xs text-charcoal/60 mt-0.5">
-            Pack: <span className="font-medium text-charcoal">{defaultWeight}</span>
-          </p>
+          {/* Pack Weight / Size & Stock */}
+          <div className="flex items-center justify-between text-[11px] text-charcoal/60 mt-0.5">
+            <span>
+              Pack: <span className="font-medium text-charcoal">{defaultWeight}</span>
+            </span>
+            <span className="text-[10px] text-forest/75 font-medium">
+              {product.isInStock !== false ? 'In Stock' : 'Pre-Order'}
+            </span>
+          </div>
 
-          {/* Excerpt */}
+          {/* Single-line Excerpt */}
           {product.shortDescription && (
-            <p className="text-xs text-charcoal/70 line-clamp-2 mt-2 leading-relaxed">
+            <p className="hidden sm:line-clamp-1 text-[11px] text-charcoal/65 mt-1.5">
               {product.shortDescription}
             </p>
           )}
         </div>
 
         {/* Price & Action Strip */}
-        <div className="pt-4 mt-3 border-t border-beige/60">
-          <div className="flex items-baseline gap-2 mb-3">
-            <span className="font-serif font-bold text-lg text-forest">₹{effectivePrice}</span>
+        <div className="pt-2.5 mt-2.5 border-t border-beige/60">
+          <div className="flex items-baseline gap-1.5 mb-2">
+            <span className="font-serif font-bold text-sm sm:text-base text-forest">₹{effectivePrice}</span>
             {hasDiscount && (
-              <span className="text-xs text-charcoal/40 line-through">₹{product.regularPrice}</span>
+              <span className="text-[11px] text-charcoal/40 line-through">₹{product.regularPrice}</span>
             )}
-            <span className="text-[10px] text-charcoal/50 ml-auto">
-              {product.isInStock !== false ? 'In Stock' : 'Pre-Order'}
-            </span>
           </div>
 
-          {/* Dual CTAs */}
-          <div className="grid grid-cols-2 gap-2">
-            
+          {/* Dual Compact CTAs */}
+          <div className="grid grid-cols-2 gap-1.5">
+
             {/* Primary: Enquire on WhatsApp */}
             <a
               href={singleWhatsAppLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-1.5 bg-whatsapp hover:bg-green-600 text-white text-xs font-semibold py-2.5 px-2 rounded-xl shadow-xs transition duration-200"
+              className="flex items-center justify-center gap-1 bg-whatsapp hover:bg-green-600 text-white text-[11px] font-semibold py-2 px-1.5 rounded-lg shadow-xs transition duration-200"
               title="Chat on WhatsApp about this product"
             >
-              <MessageCircle className="w-3.5 h-3.5 fill-white flex-shrink-0" />
+              <MessageCircle className="w-3 h-3 fill-white flex-shrink-0" />
               <span className="truncate">WhatsApp</span>
             </a>
 
             {/* Secondary: Add to Enquiry List */}
             <button
+              type="button"
               onClick={handleAddToEnquiry}
-              className={`flex items-center justify-center gap-1.5 text-xs font-semibold py-2.5 px-2 rounded-xl border transition duration-200 ${
+              aria-label={`Add ${product.name} to enquiry list`}
+              className={`flex items-center justify-center gap-1 text-[11px] font-semibold py-2 px-1.5 rounded-lg border transition duration-200 ${
                 addedAnimation
                   ? 'bg-forest text-white border-forest'
                   : 'bg-cream hover:bg-beige text-forest border-beige-dark/40'
@@ -186,12 +192,12 @@ export default function ProductCard({
             >
               {addedAnimation ? (
                 <>
-                  <Check className="w-3.5 h-3.5 flex-shrink-0" />
+                  <Check className="w-3 h-3 flex-shrink-0" />
                   <span>Added!</span>
                 </>
               ) : (
                 <>
-                  <ShoppingBag className="w-3.5 h-3.5 flex-shrink-0" />
+                  <ShoppingBag className="w-3 h-3 flex-shrink-0" />
                   <span className="truncate">+ Enquiry</span>
                 </>
               )}

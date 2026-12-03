@@ -98,15 +98,15 @@ export default function AboutPage() {
 
         {/* 2. DIRECT FROM HIMALAYAN ORCHARDS & VALLEYS (THE TWO REGIONAL PILLARS) */}
         <div className="space-y-8">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
+          <div className="bg-white/90 backdrop-blur-md rounded-3xl border border-beige/90 p-6 sm:p-8 shadow-card text-center max-w-3xl mx-auto space-y-2">
             <span className="text-xs font-bold text-gold-dark uppercase tracking-widest flex items-center justify-center gap-1.5">
               <Sprout className="w-4 h-4 text-forest" />
-              <span>Terroir & Provenance</span>
+              <span>Terroir &amp; Provenance</span>
             </span>
             <h2 className="font-serif text-2xl sm:text-4xl text-forest font-bold">
-              Direct from the Himalayan Orchards & Valleys
+              Direct from the Himalayan Orchards &amp; Valleys
             </h2>
-            <p className="text-xs sm:text-sm text-charcoal/70">
+            <p className="text-xs sm:text-sm text-charcoal/75">
               Single-origin produce harvested from high-altitude valleys and mid-hill farming clusters.
             </p>
           </div>
@@ -343,7 +343,7 @@ export default function AboutPage() {
           {/* Subtle Himalayan Forest Trail Background Watermark */}
           <div className="absolute inset-0 z-0 pointer-events-none opacity-20 overflow-hidden">
             <Image
-              src="/images/himalayan-forest-trail-theme.jpg"
+              src="/images/himalayan-forest-trail-theme.webp"
               alt="Himalayan Forest Trail Solan"
               fill
               className="object-cover object-center"

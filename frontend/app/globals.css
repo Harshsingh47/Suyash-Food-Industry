@@ -91,4 +91,16 @@
   will-change: transform, opacity;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  .animate-3d-float,
+  .animate-3d-shadow,
+  .animate-bounce,
+  .animate-pulse {
+    animation: none !important;
+  }
+}
+
 

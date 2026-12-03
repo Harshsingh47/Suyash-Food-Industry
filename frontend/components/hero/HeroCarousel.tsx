@@ -47,7 +47,7 @@ const slides: SlideItem[] = [
     badgeText: 'ORGANIC',
     stats: [
       { val: '100%', label: 'Organic Raw Food' },
-      { val: '24g', label: 'Plant Protein' },
+      { val: '21g', label: 'Plant Protein' },
       { val: '4.9 ★', label: 'Verified Reviews' },
     ],
     specs: [
@@ -101,7 +101,7 @@ const slides: SlideItem[] = [
       'Crafted with ancient Vedic curd-churning methods from free-grazing mountain cows. Slow-simmered in earthen pots to produce a rich golden granular texture and sacred aroma packed with natural CLA and fat-soluble vitamins.',
     price: '₹850',
     ctaText: 'Order Now',
-    ctaLink: '/product/pure-desi-ghee-bilona-method',
+    ctaLink: '/product/pure-desi-ghee',
     image: '/images/hero-showcase-bilona-ghee.webp',
     imageAlt: "Saroj's Heritage Vedic Bilona Desi Ghee — Suyash Food Industries",
     accentBg: 'bg-[#7B5936]',
@@ -132,7 +132,7 @@ const slides: SlideItem[] = [
       'Naturally dehydrated under the crisp mountain sun in high-altitude orchards of Himachal. Pure, wholesome fruit chew with zero added sugar, sulphur (SO2), or artificial preservatives.',
     price: '₹260',
     ctaText: 'Order Now',
-    ctaLink: '/product/sun-dried-apple-slices',
+    ctaLink: '/product/sukhe-seb-sun-dried-apple-slices',
     image: '/images/hero-showcase-apple-slices.webp',
     imageAlt: 'Sun-Dried Himalayan Apple Slices — Suyash Food Industries',
     accentBg: 'bg-[#8F4835]',
@@ -171,9 +171,12 @@ export default function HeroCarousel() {
     setCurrent((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
   }, []);
 
-  // Auto-play timer (6s)
+  // Auto-play timer (6s) — respect prefers-reduced-motion
   useEffect(() => {
     if (isPaused) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
     const interval = setInterval(() => {
       nextSlide();
     }, 6000);
@@ -225,7 +228,7 @@ export default function HeroCarousel() {
     >
       {/* Soft atmospheric hero depth gradient that lets the global mountain theme radiate */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-white/30 via-transparent to-[#F7F5EE]/40" />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#F7F5EE]/30" />
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -263,9 +266,9 @@ export default function HeroCarousel() {
                 <span>Himalayan Origin • Solan, HP</span>
               </div>
 
-              <h1 className="font-serif font-bold text-3xl sm:text-4xl lg:text-[42px] text-[#1E3A2F] leading-[1.14] tracking-tight mt-1">
+              <h2 className="font-serif font-bold text-3xl sm:text-4xl lg:text-[42px] text-[#1E3A2F] leading-[1.14] tracking-tight mt-1">
                 {currentSlide.title}
-              </h1>
+              </h2>
               <p className="text-stone-600 text-xs sm:text-sm lg:text-[15px] leading-relaxed mt-4 max-w-md">
                 {currentSlide.description}
               </p>
@@ -359,17 +362,24 @@ export default function HeroCarousel() {
               </div>
             </div>
 
-            {/* 3D Product with Botanical Base */}
+            {/* 3D Product with Botanical Base (pre-mounted slides prevent flicker) */}
             <div className="relative w-full h-[320px] sm:h-[380px] lg:h-[430px] flex items-center justify-center animate-3d-float z-10">
-              <Image
-                key={currentSlide.id}
-                src={currentSlide.image}
-                alt={currentSlide.imageAlt}
-                fill
-                priority={current === 0}
-                className="object-contain drop-shadow-[0_20px_24px_rgba(0,0,0,0.10)] transition-transform duration-500 hover:scale-105"
-                sizes="(max-width: 640px) 280px, (max-width: 1024px) 360px, 420px"
-              />
+              {slides.map((slide, idx) => (
+                <Image
+                  key={slide.id}
+                  src={slide.image}
+                  alt={slide.imageAlt}
+                  fill
+                  priority={idx === 0}
+                  aria-hidden={idx !== current}
+                  className={`object-contain drop-shadow-[0_20px_24px_rgba(0,0,0,0.10)] transition-all duration-500 ${
+                    idx === current
+                      ? 'opacity-100 scale-100 hover:scale-105'
+                      : 'opacity-0 scale-95 pointer-events-none'
+                  }`}
+                  sizes="(max-width: 640px) 280px, (max-width: 1024px) 360px, 420px"
+                />
+              ))}
             </div>
 
             {/* Soft Contact Ground Shadow */}
@@ -380,7 +390,7 @@ export default function HeroCarousel() {
           </div>
 
           {/* RIGHT COLUMN: Vertical Nutrition / Purity Fact Sheet Panel */}
-          <div className={`${currentSlide.accentBg} text-white px-6 py-8 lg:py-10 flex flex-col justify-center rounded-tl-[36px] lg:rounded-tl-[44px] shrink-0 w-full lg:w-[220px] shadow-inner transition-colors duration-500`}>
+          <div className={`${currentSlide.accentBg} text-white px-6 pt-8 pb-14 lg:pt-10 lg:pb-16 flex flex-col justify-center rounded-tl-[36px] lg:rounded-tl-[44px] shrink-0 w-full lg:w-[220px] shadow-inner transition-colors duration-500`}>
             <div className="text-[11px] font-bold uppercase tracking-widest text-white/80 pb-3 mb-2 border-b border-white/20">
               Purity & Facts
             </div>

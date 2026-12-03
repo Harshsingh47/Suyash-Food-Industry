@@ -8,8 +8,10 @@ export interface CreateEnquiryDto {
   customerEmail?: string;
   customerCity?: string;
   customerMessage?: string;
+  website?: string;
   items: Array<{
-    productId: string;
+    productId?: string;
+    comboOfferId?: string;
     variationId?: string;
     productName: string;
     variationName?: string;
@@ -29,8 +31,21 @@ export class EnquiriesService {
   }
 
   async create(dto: CreateEnquiryDto) {
-    if (!dto.customerName || !dto.customerPhone) {
+    if (dto.website && dto.website.trim().length > 0) {
+      throw new BadRequestException('Invalid submission');
+    }
+
+    if (!dto.customerName?.trim() || !dto.customerPhone?.trim()) {
       throw new BadRequestException('Customer name and phone number are required');
+    }
+
+    const phoneDigits = dto.customerPhone.replace(/[^0-9]/g, '');
+    if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+      throw new BadRequestException('Please provide a valid 10-digit mobile or phone number');
+    }
+
+    if (dto.customerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dto.customerEmail.trim())) {
+      throw new BadRequestException('Please provide a valid email address');
     }
 
     if (!dto.items || dto.items.length === 0) {
@@ -76,15 +91,27 @@ export class EnquiriesService {
         customerMessage: dto.customerMessage?.trim(),
         status: EnquiryStatus.NEW,
         items: {
-          create: dto.items.map((item) => ({
-            productId: item.productId,
-            variationId: item.variationId,
-            productName: item.productName,
-            variationName: item.variationName,
-            quantity: Number(item.quantity) || 1,
-            unitPrice: item.unitPrice ? Number(item.unitPrice) : null,
-            totalPrice: item.unitPrice ? Number(item.unitPrice) * (Number(item.quantity) || 1) : null,
-          })),
+          create: dto.items.map((item) => {
+            const rawPid = item.productId || '';
+            const isCombo = rawPid.startsWith('combo-') || Boolean(item.comboOfferId);
+            const comboOfferId = isCombo
+              ? item.comboOfferId || rawPid.replace(/^combo-/, '')
+              : null;
+            const productId = !isCombo && rawPid ? rawPid : null;
+
+            return {
+              productId,
+              comboOfferId,
+              variationId: isCombo ? null : item.variationId || null,
+              productName: item.productName,
+              variationName: item.variationName,
+              quantity: Math.max(1, Number(item.quantity) || 1),
+              unitPrice: item.unitPrice ? Number(item.unitPrice) : null,
+              totalPrice: item.unitPrice
+                ? Number(item.unitPrice) * Math.max(1, Number(item.quantity) || 1)
+                : null,
+            };
+          }),
         },
       },
       include: {
@@ -186,6 +213,9 @@ export class EnquiriesService {
           include: {
             product: {
               select: { id: true, name: true, sku: true, images: { take: 1 } },
+            },
+            comboOffer: {
+              select: { id: true, title: true, slug: true, imageUrl: true },
             },
           },
         },

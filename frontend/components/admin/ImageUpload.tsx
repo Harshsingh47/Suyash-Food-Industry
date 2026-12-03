@@ -45,8 +45,12 @@ export default function ImageUpload({
       const formData = new FormData();
       formData.append('file', file);
 
+      const token =
+        typeof window !== 'undefined' ? localStorage.getItem('sfi_admin_token') : null;
+
       const res = await fetch('/api/upload', {
         method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         body: formData,
       });
 

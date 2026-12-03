@@ -5,12 +5,36 @@ import { PrismaService } from '../prisma/prisma.service';
 export class ContactService {
   constructor(private prisma: PrismaService) {}
 
-  async submitMessage(dto: { name: string; email: string; phone?: string; subject?: string; message: string }) {
-    if (!dto.name || !dto.email || !dto.message) {
+  async submitMessage(dto: { name: string; email: string; phone?: string; subject?: string; message: string; website?: string }) {
+    if (dto.website && dto.website.trim().length > 0) {
+      throw new BadRequestException('Invalid submission');
+    }
+    const name = dto.name?.trim();
+    const email = dto.email?.trim();
+    const message = dto.message?.trim();
+    const phone = dto.phone?.trim();
+
+    if (!name || !email || !message) {
       throw new BadRequestException('Name, email, and message are required');
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new BadRequestException('Please provide a valid email address');
+    }
+    if (phone) {
+      const digits = phone.replace(/[^0-9]/g, '');
+      if (digits.length < 10 || digits.length > 15) {
+        throw new BadRequestException('Please provide a valid phone number');
+      }
+    }
+
     return this.prisma.contactMessage.create({
-      data: dto,
+      data: {
+        name,
+        email,
+        phone: phone || undefined,
+        subject: dto.subject?.trim() || undefined,
+        message,
+      },
     });
   }
 

@@ -124,7 +124,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-charcoal/60 mb-8 overflow-x-auto whitespace-nowrap">
+        <nav
+          aria-label="Breadcrumb"
+          className="inline-flex items-center gap-2 text-xs text-charcoal/70 bg-white/85 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-beige/80 shadow-xs mb-6 overflow-x-auto whitespace-nowrap max-w-full"
+        >
           <Link href="/" className="hover:text-forest transition">Home</Link>
           <span aria-hidden="true">/</span>
           <Link href="/shop" className="hover:text-forest transition">Shop</Link>

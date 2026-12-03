@@ -1,41 +1,72 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { 
-  Menu, 
-  X, 
-  ShoppingBag, 
-  Search, 
-  MessageCircle, 
+import {
+  Menu,
+  X,
+  ShoppingBag,
+  MessageCircle,
   ChevronDown,
-  Sparkles,
-  ShieldCheck,
-  Mountain
 } from 'lucide-react';
 import { useEnquiry } from '@/context/EnquiryContext';
+import { fetchApi } from '@/lib/api';
 
 interface HeaderProps {
   whatsappNumber?: string;
 }
+
+const DEFAULT_CATEGORIES = [
+  { name: 'Himalayan Organic Staples', slug: 'himalayan-organic-staples', count: 12 },
+  { name: 'Apricot Oils', slug: 'apricot-oils', count: 2 },
+  { name: 'Saroj’s Heritage', slug: 'sarojs-heritage', count: 2 },
+  { name: 'Dimple’s Jar', slug: 'dimples-jar', count: 4 },
+  { name: 'Nilansh Gold', slug: 'nilansh-gold', count: 3 },
+  { name: 'Dried Gourmet & Flakes', slug: 'dried-gourmet-flakes', count: 2 },
+  { name: 'Wellness & Superfood Range', slug: 'wellness-superfood-range', count: 2 },
+];
 
 export default function Header({ whatsappNumber = '+919805565679' }: HeaderProps) {
   const pathname = usePathname();
   const { totalCount, setIsDrawerOpen } = useEnquiry();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [categoryDropdown, setCategoryDropdown] = useState(false);
+  const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const categories = [
-    { name: 'Himalayan Organic Staples', slug: 'himalayan-organic-staples', count: 11 },
-    { name: 'Apricot Oils', slug: 'apricot-oils', count: 2 },
-    { name: 'Saroj’s Heritage', slug: 'sarojs-heritage', count: 2 },
-    { name: 'Dimple’s Jar', slug: 'dimples-jar', count: 2 },
-    { name: 'Nilansh Gold', slug: 'nilansh-gold', count: 2 },
-    { name: 'Dried Gourmet & Flakes', slug: 'dried-gourmet-flakes', count: 2 },
-    { name: 'Wellness & Superfood Range', slug: 'wellness-superfood-range', count: 3 },
-  ];
+  useEffect(() => {
+    let mounted = true;
+    fetchApi('/categories')
+      .then((res) => {
+        if (!mounted || !Array.isArray(res) || res.length === 0) return;
+        setCategories(
+          res.map((c: any) => ({
+            name: c.name,
+            slug: c.slug,
+            count: typeof c._count?.products === 'number' ? c._count.products : 0,
+          }))
+        );
+      })
+      .catch(() => {
+        // Keep fallback categories cleanly
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setCategoryDropdown(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const navLinks = [
     { name: 'Home', href: '/' },
@@ -51,30 +82,30 @@ export default function Header({ whatsappNumber = '+919805565679' }: HeaderProps
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-beige shadow-sm transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
-          
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 sm:h-20 gap-2">
           {/* Logo & Brand Identity */}
-          <Link href="/" className="flex items-center gap-3 group py-1">
+          <Link href="/" className="flex items-center gap-2 group py-1 flex-shrink-0">
             <Image
               src="/images/logo.png"
               alt="Suyash Food Industries Logo"
               width={180}
               height={60}
-              className="h-12 sm:h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+              className="h-10 sm:h-12 xl:h-14 w-auto min-w-[100px] sm:min-w-[130px] object-contain transition-transform duration-300 group-hover:scale-105"
               priority
+              unoptimized
             />
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-7">
+          {/* Desktop Navigation (1280px+ prevents 1024px nav wrapping) */}
+          <nav aria-label="Main Navigation" className="hidden xl:flex items-center gap-6">
             {navLinks.map((link) => {
               const isActive = pathname === link.href;
               return (
                 <Link
                   key={link.name}
                   href={link.href}
-                  className={`text-sm font-medium tracking-wide transition-colors ${
+                  className={`text-sm font-medium tracking-wide whitespace-nowrap transition-colors ${
                     isActive
                       ? 'text-forest font-semibold border-b-2 border-forest pb-1'
                       : 'text-charcoal hover:text-forest'
@@ -86,16 +117,25 @@ export default function Header({ whatsappNumber = '+919805565679' }: HeaderProps
             })}
 
             {/* Categories Dropdown */}
-            <div 
+            <div
+              ref={dropdownRef}
               className="relative"
               onMouseEnter={() => setCategoryDropdown(true)}
               onMouseLeave={() => setCategoryDropdown(false)}
             >
-              <button 
-                className="flex items-center gap-1.5 text-sm font-medium text-charcoal hover:text-forest py-2 transition-colors"
+              <button
+                type="button"
+                aria-expanded={categoryDropdown}
+                aria-haspopup="true"
+                onClick={() => setCategoryDropdown((v) => !v)}
+                className="flex items-center gap-1.5 text-sm font-medium text-charcoal hover:text-forest py-2 whitespace-nowrap transition-colors"
               >
                 <span>Collections</span>
-                <ChevronDown className="w-4 h-4 text-forest/70 transition-transform duration-200" />
+                <ChevronDown
+                  className={`w-4 h-4 text-forest/70 transition-transform duration-200 ${
+                    categoryDropdown ? 'rotate-180' : ''
+                  }`}
+                />
               </button>
 
               {categoryDropdown && (
@@ -112,9 +152,11 @@ export default function Header({ whatsappNumber = '+919805565679' }: HeaderProps
                       onClick={() => setCategoryDropdown(false)}
                     >
                       <span>{c.name}</span>
-                      <span className="text-[10px] text-white bg-forest/80 px-2 py-0.5 rounded-full">
-                        {c.count}
-                      </span>
+                      {c.count > 0 && (
+                        <span className="text-[10px] text-white bg-forest/80 px-2 py-0.5 rounded-full">
+                          {c.count}
+                        </span>
+                      )}
                     </Link>
                   ))}
                 </div>
@@ -123,15 +165,16 @@ export default function Header({ whatsappNumber = '+919805565679' }: HeaderProps
           </nav>
 
           {/* Right Actions */}
-          <div className="flex items-center gap-3 sm:gap-4">
-            
+          <div className="flex items-center gap-2 sm:gap-3.5 flex-shrink-0">
             {/* My Enquiry Cart-Alternative Trigger */}
             <button
+              type="button"
               onClick={() => setIsDrawerOpen(true)}
-              className="relative flex items-center gap-2 bg-cream hover:bg-beige text-forest px-3.5 py-2 rounded-full font-medium text-xs sm:text-sm border border-beige-dark/30 transition shadow-sm"
+              className="relative flex items-center gap-2 bg-cream hover:bg-beige text-forest px-3 sm:px-3.5 py-2 rounded-full font-medium text-xs sm:text-sm border border-beige-dark/30 transition shadow-sm whitespace-nowrap"
               title="View Product Enquiry List"
+              aria-label={`Open Enquiry List (${totalCount} items)`}
             >
-              <ShoppingBag className="w-4 h-4 text-forest" />
+              <ShoppingBag className="w-4 h-4 text-forest flex-shrink-0" />
               <span className="hidden sm:inline">My Enquiry</span>
               {totalCount > 0 && (
                 <span className="bg-forest text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center animate-bounce">
@@ -145,28 +188,30 @@ export default function Header({ whatsappNumber = '+919805565679' }: HeaderProps
               href={waLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 bg-whatsapp hover:bg-green-600 text-white px-4 py-2 rounded-full font-medium text-xs sm:text-sm shadow-md hover:shadow-lg transition-all duration-300"
+              aria-label="Enquire on WhatsApp"
+              className="flex items-center gap-2 bg-whatsapp hover:bg-green-600 text-white px-3 sm:px-4 py-2 rounded-full font-medium text-xs sm:text-sm shadow-md hover:shadow-lg transition-all duration-300 whitespace-nowrap"
             >
-              <MessageCircle className="w-4 h-4 fill-white text-whatsapp" />
+              <MessageCircle className="w-4 h-4 fill-white text-whatsapp flex-shrink-0" />
               <span className="hidden md:inline">WhatsApp</span>
             </a>
 
-            {/* Mobile Hamburger Toggle */}
+            {/* Mobile / Tablet Hamburger Toggle (< 1280px) */}
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 text-charcoal hover:text-forest transition"
+              className="xl:hidden p-2 text-charcoal hover:text-forest transition"
               aria-label="Toggle Navigation Menu"
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
           </div>
-
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile & Tablet Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-white border-b border-beige px-5 py-6 space-y-4 shadow-xl animate-in slide-in-from-top duration-300">
+        <div className="xl:hidden bg-white border-b border-beige px-5 py-6 space-y-4 shadow-xl animate-in slide-in-from-top duration-300 max-h-[80vh] overflow-y-auto">
           <div className="flex flex-col space-y-3">
             {navLinks.map((link) => (
               <Link
@@ -183,19 +228,21 @@ export default function Header({ whatsappNumber = '+919805565679' }: HeaderProps
               <div className="text-xs font-semibold text-gold-dark uppercase tracking-wider mb-2">
                 Himalayan Collections
               </div>
-              <div className="grid grid-cols-1 gap-1.5 pl-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pl-2">
                 {categories.map((c) => (
                   <Link
                     key={c.slug}
                     href={`/category/${c.slug}`}
                     prefetch={false}
-                    className="text-sm text-charcoal/80 hover:text-forest py-1 flex items-center justify-between"
+                    className="text-sm text-charcoal/80 hover:text-forest py-1 flex items-center justify-between pr-2"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     <span>{c.name}</span>
-                    <span className="text-[10px] text-white bg-forest/70 px-2 py-0.5 rounded-full">
-                      {c.count}
-                    </span>
+                    {c.count > 0 && (
+                      <span className="text-[10px] text-white bg-forest/70 px-2 py-0.5 rounded-full">
+                        {c.count}
+                      </span>
+                    )}
                   </Link>
                 ))}
               </div>
@@ -203,6 +250,7 @@ export default function Header({ whatsappNumber = '+919805565679' }: HeaderProps
 
             <div className="pt-4 border-t border-beige flex flex-col gap-2.5">
               <button
+                type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   setIsDrawerOpen(true);

@@ -38,7 +38,7 @@ export class AppController {
             </div>
             <h1>SUYASH FOOD INDUSTRIES</h1>
             <div class="tagline">Solan, Himachal Pradesh</div>
-            <p>Production REST API running on Vercel Serverless connected to Neon PostgreSQL.</p>
+            <p>Production REST API running on Hostinger connected to Neon PostgreSQL.</p>
             <div class="links">
               <a href="/api/products" class="link-item">
                 <span>All Products (21 Items)</span>

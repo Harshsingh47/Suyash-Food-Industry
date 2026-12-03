@@ -7,14 +7,31 @@ const express = require('express');
 const { AppModule } = require('../dist/src/app.module');
 
 const server = express();
+server.disable('x-powered-by');
 let isInitialized = false;
+
+const ALLOWED_ORIGINS = new Set(
+  [
+    'https://suyashfoodindustries.in',
+    'https://www.suyashfoodindustries.in',
+    'https://suyashfoodindustryfrontend.vercel.app',
+    'http://localhost:3000',
+    process.env.FRONTEND_URL?.replace(/\/+$/, ''),
+  ].filter(Boolean),
+);
 
 async function bootstrap() {
   if (!isInitialized) {
     const app = await NestFactory.create(AppModule, new ExpressAdapter(server));
 
     app.enableCors({
-      origin: '*',
+      origin: (origin, callback) => {
+        if (!origin) return callback(null, true);
+        if (ALLOWED_ORIGINS.has(origin.replace(/\/+$/, ''))) {
+          return callback(null, true);
+        }
+        return callback(new Error('Origin not allowed by CORS'), false);
+      },
       methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
       credentials: true,
     });

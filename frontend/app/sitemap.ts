@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/seo';
 import { fetchApi } from '@/lib/api';
 
-export const revalidate = 3600; // Cache sitemap for 1 hour
+export const revalidate = 120; // Refresh sitemap every 2 minutes
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
@@ -101,7 +101,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     'understanding-traditional-bilona-desi-ghee',
   ];
   const blogRoutes: MetadataRoute.Sitemap = defaultBlogSlugs.map((slug) => ({
-    url: `${SITE_URL}/blog`,
+    url: `${SITE_URL}/blog/${slug}`,
     lastModified: now,
     changeFrequency: 'weekly' as const,
     priority: 0.7,

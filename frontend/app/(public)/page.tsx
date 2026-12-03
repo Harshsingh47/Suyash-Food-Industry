@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 async function getHomeData() {
   try {
     const [productsRes, categoriesRes, bannersRes, testimonialsRes, combosRes] = await Promise.all([
-      fetchApi('/products?limit=24').catch((e) => {
+      fetchApi('/products?limit=100').catch((e) => {
         console.warn('Could not fetch products:', e?.message || e);
         return { data: [] };
       }),
@@ -89,14 +89,17 @@ async function getHomeData() {
 export default async function HomePage() {
   const { products, categories, banners, testimonials, combos } = await getHomeData();
 
-  const featuredProducts = products.filter((p: any) => p.isFeatured).slice(0, 6);
-  const bestSellers = products.filter((p: any) => p.isBestSeller).slice(0, 6);
+  const featuredProducts = products.filter((p: any) => p.isFeatured).slice(0, 8);
+  const bestSellers = products.filter((p: any) => p.isBestSeller).slice(0, 8);
 
   const orgSchema = buildOrganizationSchema();
   const websiteSchema = buildWebSiteSchema();
 
   return (
     <div className="space-y-12 sm:space-y-20">
+      <h1 className="sr-only">
+        Suyash Food Industries — Authentic Himalayan Cold-Pressed Oils, Stone-Ground Flours, Wild Honey &amp; Organic Produce
+      </h1>
       {/* Search Engine Structured Data (JSON-LD) */}
       <script
         type="application/ld+json"
@@ -159,7 +162,7 @@ export default async function HomePage() {
 
       {/* 3. SHOP BY HIMALAYAN CATEGORIES */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+        <div className="bg-white/90 backdrop-blur-md p-6 sm:p-7 rounded-2xl border border-beige/80 shadow-card flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div>
             <div className="text-xs font-bold text-gold-dark uppercase tracking-widest mb-1 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
@@ -178,15 +181,15 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
           {categories.map((cat: any) => (
             <Link
               key={cat.slug}
               href={`/category/${cat.slug}`}
               prefetch={false}
-              className="group bg-white/85 backdrop-blur-md rounded-2xl border border-beige/80 overflow-hidden shadow-card hover:shadow-soft hover:bg-white/95 transition-all duration-300 p-4 sm:p-5 flex flex-col justify-between"
+              className="group bg-white/85 backdrop-blur-md rounded-xl sm:rounded-2xl border border-beige/80 overflow-hidden shadow-card hover:shadow-soft hover:bg-white/95 transition-all duration-300 p-3 sm:p-4 flex flex-col justify-between"
             >
-              <div className="aspect-square relative rounded-xl overflow-hidden bg-cream mb-4">
+              <div className="aspect-[4/3] relative rounded-lg sm:rounded-xl overflow-hidden bg-cream mb-3">
                 {cat.imageUrl && (
                   <Image
                     src={cat.imageUrl}
@@ -197,13 +200,13 @@ export default async function HomePage() {
                 )}
               </div>
               <div>
-                <h3 className="font-serif font-bold text-sm sm:text-base text-forest group-hover:text-forest-light transition-colors line-clamp-1">
+                <h3 className="font-serif font-bold text-xs sm:text-sm text-forest group-hover:text-forest-light transition-colors line-clamp-1">
                   {cat.name}
                 </h3>
-                <p className="text-xs text-charcoal/60 mt-1 line-clamp-2 leading-relaxed">
+                <p className="text-[11px] text-charcoal/60 mt-1 line-clamp-1 leading-relaxed">
                   {cat.description}
                 </p>
-                <div className="mt-3 flex items-center justify-between text-xs font-semibold text-gold-dark">
+                <div className="mt-2.5 flex items-center justify-between text-[11px] font-semibold text-gold-dark">
                   <span>Explore Category</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </div>
@@ -219,9 +222,9 @@ export default async function HomePage() {
       )}
 
       {/* 4. FEATURED PRODUCTS SHOWCASE */}
-      <section className="bg-white/20 backdrop-blur-[2px] py-16 border-y border-beige/40">
+      <section className="py-8 sm:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12 space-y-2">
+          <div className="bg-white/90 backdrop-blur-md px-6 py-7 sm:px-10 sm:py-8 rounded-2xl border border-beige/80 shadow-card text-center max-w-2xl mx-auto mb-12 space-y-2">
             <span className="text-xs font-bold uppercase tracking-widest text-gold-dark">
               Handpicked Mountain Favorites
             </span>
@@ -233,7 +236,7 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
             {featuredProducts.map((product: any) => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -337,7 +340,7 @@ export default async function HomePage() {
 
       {/* 6. BEST SELLERS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+        <div className="bg-white/90 backdrop-blur-md p-6 sm:p-7 rounded-2xl border border-beige/80 shadow-card flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div>
             <div className="text-xs font-bold text-gold-dark uppercase tracking-widest mb-1 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
@@ -356,7 +359,7 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
           {bestSellers.map((product: any) => (
             <ProductCard key={product.id} product={product} />
           ))}
@@ -364,16 +367,16 @@ export default async function HomePage() {
       </section>
 
       {/* 7. WHY CHOOSE SUYASH FOOD INDUSTRIES (4 Pillars with Himalayan Forest Trail Origin Theme) */}
-      <section className="relative py-16 sm:py-20 border-y border-beige/60 overflow-hidden">
+      <section className="relative py-16 sm:py-20 overflow-hidden">
         {/* Authentic Himalayan Forest Trail & Ancient Tree Backdrop */}
         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
           <Image
-            src="/images/himalayan-forest-trail-theme.jpg"
+            src="/images/himalayan-forest-trail-theme.webp"
             alt="Authentic Himalayan Forest Trail Solan Himachal Pradesh Origin"
             fill
             className="object-cover object-[center_40%] opacity-[0.22] filter saturate-110 contrast-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#F7F5EE]/75 via-[#F7F5EE]/50 to-[#F7F5EE]/80" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#F7F5EE]/50 to-[#F7F5EE]/75" />
         </div>
 
         {/* Subtle Mountain Contour Backdrop */}
@@ -393,9 +396,9 @@ export default async function HomePage() {
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center max-w-2xl mx-auto mb-14 space-y-2">
+          <div className="bg-white/90 backdrop-blur-md px-6 py-7 sm:px-10 sm:py-8 rounded-2xl border border-beige/80 shadow-card text-center max-w-2xl mx-auto mb-14 space-y-2">
             <span className="text-xs font-bold uppercase tracking-widest text-gold-dark">
-              Mountain Heritage & Trust
+              Mountain Heritage &amp; Trust
             </span>
             <h2 className="font-serif text-3xl sm:text-4xl text-forest font-bold">
               Why Choose Suyash Food Industries?
@@ -453,7 +456,7 @@ export default async function HomePage() {
 
       {/* 8. REAL CUSTOMER TESTIMONIALS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-12 space-y-2">
+        <div className="bg-white/90 backdrop-blur-md px-6 py-7 sm:px-10 sm:py-8 rounded-2xl border border-beige/80 shadow-card text-center max-w-2xl mx-auto mb-12 space-y-2">
           <span className="text-xs font-bold uppercase tracking-widest text-gold-dark">
             Customer Satisfaction
           </span>

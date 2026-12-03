@@ -106,12 +106,14 @@ export default function ProductDetailClient({
               {images.map((img: any, idx: number) => (
                 <button
                   key={idx}
+                  type="button"
                   onClick={() => setActiveImageIndex(idx)}
+                  aria-label={`View image ${idx + 1} of ${product.name}`}
                   className={`w-20 h-20 relative rounded-xl overflow-hidden border-2 flex-shrink-0 transition ${
                     activeImageIndex === idx ? 'border-forest' : 'border-beige opacity-70 hover:opacity-100'
                   }`}
                 >
-                  <Image src={img.url} alt={product.name} fill className="object-cover" />
+                  <Image src={img.url} alt={`${product.name} thumbnail ${idx + 1}`} fill className="object-cover" />
                 </button>
               ))}
             </div>
@@ -210,9 +212,11 @@ export default function ProductDetailClient({
               </label>
               <div className="flex items-center border border-beige-dark/60 rounded-xl overflow-hidden bg-white shadow-xs">
                 <button
+                  type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   className="px-3 py-1.5 text-xs text-charcoal hover:bg-cream transition"
                   title="Decrease quantity"
+                  aria-label="Decrease quantity"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
@@ -220,9 +224,11 @@ export default function ProductDetailClient({
                   {quantity}
                 </span>
                 <button
+                  type="button"
                   onClick={() => setQuantity((q) => q + 1)}
                   className="px-3 py-1.5 text-xs text-charcoal hover:bg-cream transition"
                   title="Increase quantity"
+                  aria-label="Increase quantity"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
@@ -329,7 +335,18 @@ export default function ProductDetailClient({
           </div>
           <div>
             <span className="text-charcoal/50 block">Processing</span>
-            <span className="font-semibold text-forest">Cold-Pressed / Stone-Ground</span>
+            <span className="font-semibold text-forest">
+              {(() => {
+                const cat = (product.category?.name || '').toLowerCase();
+                const nameLower = (product.name || '').toLowerCase();
+                if (cat.includes('oil') || nameLower.includes('oil')) return 'Wood Cold-Pressed (Kachi Ghani)';
+                if (cat.includes('honey') || nameLower.includes('honey')) return 'Raw Unheated Wild Harvest';
+                if (nameLower.includes('ghee')) return 'Traditional Vedic Bilona';
+                if (cat.includes('dried') || nameLower.includes('apple') || nameLower.includes('dried')) return 'Mountain Sun-Dried';
+                if (nameLower.includes('flour') || nameLower.includes('atta') || nameLower.includes('sattu') || nameLower.includes('besan')) return 'Slow Stone-Ground (Chakki)';
+                return 'Traditional Mountain Craft';
+              })()}
+            </span>
           </div>
           <div>
             <span className="text-charcoal/50 block">Packaging</span>

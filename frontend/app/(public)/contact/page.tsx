@@ -28,6 +28,19 @@ export default function ContactPage() {
       return;
     }
 
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      setErrorMsg('Please enter a valid email address.');
+      return;
+    }
+
+    if (formData.phone.trim()) {
+      const digits = formData.phone.replace(/\D/g, '');
+      if (digits.length < 10 || digits.length > 15) {
+        setErrorMsg('Please enter a valid phone number (10-15 digits).');
+        return;
+      }
+    }
+
     setIsSubmitting(true);
     try {
       await fetchApi('/contact', {
@@ -38,6 +51,7 @@ export default function ContactPage() {
           phone: formData.phone.trim() || undefined,
           subject: formData.subject.trim() || 'General Inquiry',
           message: formData.message.trim(),
+          website: '',
         }),
       });
 
@@ -220,10 +234,11 @@ export default function ContactPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-xs font-bold text-charcoal block mb-1">
+                    <label htmlFor="contact-first-name" className="text-xs font-bold text-charcoal block mb-1">
                       First Name <span className="text-terracotta">*</span>
                     </label>
                     <input
+                      id="contact-first-name"
                       type="text"
                       required
                       placeholder="e.g. Rahul"
@@ -234,10 +249,11 @@ export default function ContactPage() {
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-charcoal block mb-1">
+                    <label htmlFor="contact-last-name" className="text-xs font-bold text-charcoal block mb-1">
                       Last Name
                     </label>
                     <input
+                      id="contact-last-name"
                       type="text"
                       placeholder="e.g. Sharma"
                       value={formData.lastName}
@@ -249,10 +265,11 @@ export default function ContactPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-xs font-bold text-charcoal block mb-1">
+                    <label htmlFor="contact-email" className="text-xs font-bold text-charcoal block mb-1">
                       Email Address <span className="text-terracotta">*</span>
                     </label>
                     <input
+                      id="contact-email"
                       type="email"
                       required
                       placeholder="e.g. name@email.com"
@@ -263,10 +280,11 @@ export default function ContactPage() {
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-charcoal block mb-1">
+                    <label htmlFor="contact-phone" className="text-xs font-bold text-charcoal block mb-1">
                       Phone Number
                     </label>
                     <input
+                      id="contact-phone"
                       type="tel"
                       placeholder="e.g. +91 98055 12345"
                       value={formData.phone}
@@ -277,12 +295,13 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-charcoal block mb-1">
+                  <label htmlFor="contact-subject" className="text-xs font-bold text-charcoal block mb-1">
                     Subject
                   </label>
                   <input
+                    id="contact-subject"
                     type="text"
-                    placeholder="Product inquiry, wholesale distribution, etc."
+                    placeholder="Product inquiry or wholesale"
                     value={formData.subject}
                     onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                     className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-beige focus:outline-none focus:border-forest transition"
@@ -290,10 +309,11 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-charcoal block mb-1">
+                  <label htmlFor="contact-message" className="text-xs font-bold text-charcoal block mb-1">
                     Your Message / Comment <span className="text-terracotta">*</span>
                   </label>
                   <textarea
+                    id="contact-message"
                     rows={4}
                     required
                     placeholder="Please specify product details or questions..."

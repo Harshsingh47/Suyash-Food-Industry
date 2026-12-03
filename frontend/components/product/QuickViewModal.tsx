@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { X, MessageCircle, ShoppingBag, Plus, Minus, Check, ShieldCheck } from 'lucide-react';
 import { useEnquiry } from '@/context/EnquiryContext';
@@ -21,6 +21,17 @@ export default function QuickViewModal({
   const [selectedVariationIndex, setSelectedVariationIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [addedSuccess, setAddedSuccess] = useState(false);
+
+  useEffect(() => {
+    if (!product) return;
+    setSelectedVariationIndex(0);
+    setQuantity(1);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [product, onClose]);
 
   if (!product) return null;
 
@@ -59,12 +70,23 @@ export default function QuickViewModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-beige flex flex-col md:flex-row relative animate-in fade-in zoom-in-95 duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Quick view: ${product.name}`}
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-beige flex flex-col md:flex-row relative animate-in fade-in zoom-in-95 duration-200"
+        onClick={(e) => e.stopPropagation()}
+      >
         
         {/* Close Button */}
         <button
+          type="button"
           onClick={onClose}
+          aria-label="Close quick view modal"
           className="absolute top-3 right-3 z-10 p-2 rounded-full bg-white/80 hover:bg-beige text-charcoal transition"
         >
           <X className="w-5 h-5" />
@@ -135,7 +157,9 @@ export default function QuickViewModal({
               <span className="text-xs font-semibold text-charcoal">Quantity:</span>
               <div className="flex items-center border border-beige-dark/50 rounded-lg overflow-hidden bg-white">
                 <button
+                  type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  aria-label="Decrease quantity"
                   className="px-2.5 py-1 text-xs hover:bg-cream transition"
                 >
                   <Minus className="w-3.5 h-3.5" />
@@ -144,7 +168,9 @@ export default function QuickViewModal({
                   {quantity}
                 </span>
                 <button
+                  type="button"
                   onClick={() => setQuantity((q) => q + 1)}
+                  aria-label="Increase quantity"
                   className="px-2.5 py-1 text-xs hover:bg-cream transition"
                 >
                   <Plus className="w-3.5 h-3.5" />

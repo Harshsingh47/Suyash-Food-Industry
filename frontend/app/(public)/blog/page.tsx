@@ -6,6 +6,7 @@ import { Mountain, Clock, User, ArrowRight, Sparkles } from 'lucide-react';
 import PageHeader from '@/components/layout/PageHeader';
 import { fetchApi } from '@/lib/api';
 import { SITE_URL, buildBreadcrumbSchema, buildArticleSchema } from '@/lib/seo';
+import { defaultArticles } from '@/lib/blog-data';
 
 export const revalidate = 300;
 
@@ -25,39 +26,6 @@ export const metadata: Metadata = {
     siteName: 'Suyash Food Industries',
   },
 };
-
-const defaultArticles = [
-  {
-    id: 'blog-1',
-    slug: 'benefits-of-cold-pressed-wild-apricot-oil',
-    title: 'The Miracles of Wild Apricot Oil (Chuli): Himalayan Skincare & Hair Wisdom',
-    excerpt: 'Cold-pressed from wild mountain apricot seeds in the high valleys of Himachal, Chuli oil is rich in vitamins A and E, oleic acids, and natural emollients.',
-    date: 'August 14, 2026',
-    author: 'Saroj Sharma',
-    image: '/images/products/pure-wild-apricot-oil-suyash-industries.jpeg',
-    category: 'Herbal Wellness',
-  },
-  {
-    id: 'blog-2',
-    slug: 'why-unpolished-red-rice-is-better',
-    title: 'Why Unpolished Himalayan Lal Chawal Outperforms Commercial White Rice',
-    excerpt: 'Unpolished red rice preserves the bran and germ layer where maximum dietary fiber, anthocyanin antioxidants, and trace minerals reside.',
-    date: 'September 2, 2026',
-    author: 'Dr. R. K. Verma',
-    image: '/images/products/lal-chawal-suyash-food-industries.jpeg',
-    category: 'Nutrition & Health',
-  },
-  {
-    id: 'blog-3',
-    slug: 'understanding-traditional-bilona-desi-ghee',
-    title: 'The Ancient Art of Vedic Bilona Churned Desi Ghee in Mountain Villages',
-    excerpt: 'How cultured whole cow curd is slow-churned in wooden pots to yield golden, aromatic, gut-healing clarified butterfat.',
-    date: 'October 19, 2026',
-    author: 'Dimple Chauhan',
-    image: '/images/products/pure-desi-ghee-suyash-food-industries.png',
-    category: 'Artisanal Heritage',
-  },
-];
 
 export default async function BlogPage() {
   let articles = defaultArticles;
@@ -107,16 +75,17 @@ export default async function BlogPage() {
         {/* Blog Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {articles.map((art) => (
-            <article
+            <Link
               key={art.slug}
-              className="bg-white rounded-3xl border border-beige overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 flex flex-col justify-between"
+              href={`/blog/${art.slug}`}
+              className="group bg-white rounded-3xl border border-beige overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 flex flex-col justify-between"
             >
-              <div className="aspect-video relative bg-cream">
+              <div className="aspect-video relative bg-cream overflow-hidden">
                 <Image
                   src={art.image || '/images/products/lal-chawal-suyash-food-industries.jpeg'}
                   alt={art.title}
                   fill
-                  className="object-cover"
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
 
@@ -125,7 +94,7 @@ export default async function BlogPage() {
                   <span className="text-[11px] font-semibold text-gold-dark uppercase tracking-wider">
                     {art.category || 'Mountain Articles'}
                   </span>
-                  <h2 className="font-serif font-bold text-base sm:text-lg text-forest hover:text-forest-light transition-colors line-clamp-2">
+                  <h2 className="font-serif font-bold text-base sm:text-lg text-forest group-hover:text-forest-light transition-colors line-clamp-2">
                     {art.title}
                   </h2>
                   <p className="text-xs text-charcoal/70 leading-relaxed line-clamp-3">
@@ -138,13 +107,13 @@ export default async function BlogPage() {
                     <User className="w-3.5 h-3.5 text-gold-dark" />
                     <span>{art.author}</span>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-gold-dark" />
-                    <span>{art.date}</span>
+                  <div className="flex items-center gap-1.5 font-semibold text-forest">
+                    <span>Read Article</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </div>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
 
