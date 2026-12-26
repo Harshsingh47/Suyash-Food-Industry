@@ -38,10 +38,10 @@ export class AppController {
             </div>
             <h1>SUYASH FOOD INDUSTRIES</h1>
             <div class="tagline">Solan, Himachal Pradesh</div>
-            <p>Production REST API running on Hostinger connected to Neon PostgreSQL.</p>
+            <p>Production REST API running on Hostinger connected to Hostinger MySQL.</p>
             <div class="links">
               <a href="/api/products" class="link-item">
-                <span>All Products (21 Items)</span>
+                <span>All Products</span>
                 <span class="method">GET /api/products</span>
               </a>
               <a href="/api/categories" class="link-item">
@@ -66,7 +66,7 @@ export class AppController {
     return res.json({
       status: 'online',
       service: 'Suyash Food Industries API',
-      database: 'Neon PostgreSQL (Connected)',
+      database: 'Hostinger MySQL',
       endpoints: {
         products: '/api/products',
         categories: '/api/categories',

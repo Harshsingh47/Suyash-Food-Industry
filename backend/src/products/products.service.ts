@@ -33,7 +33,7 @@ export class ProductsService {
         OR: [
           { slug: query.category },
           { id: query.category },
-          { name: { contains: query.category, mode: 'insensitive' } },
+          { name: { contains: query.category } },
         ],
       };
     }
@@ -43,17 +43,17 @@ export class ProductsService {
         OR: [
           { slug: query.brand },
           { id: query.brand },
-          { name: { contains: query.brand, mode: 'insensitive' } },
+          { name: { contains: query.brand } },
         ],
       };
     }
 
     if (query.search) {
       where.OR = [
-        { name: { contains: query.search, mode: 'insensitive' } },
-        { sku: { contains: query.search, mode: 'insensitive' } },
-        { shortDescription: { contains: query.search, mode: 'insensitive' } },
-        { description: { contains: query.search, mode: 'insensitive' } },
+        { name: { contains: query.search } },
+        { sku: { contains: query.search } },
+        { shortDescription: { contains: query.search } },
+        { description: { contains: query.search } },
       ];
     }
 

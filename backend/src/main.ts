@@ -69,7 +69,7 @@ async function bootstrap() {
     next();
   });
 
-  // Strict origin allowlist CORS
+  // Strict origin allowlist CORS (return false cleanly without throwing HTTP 500)
   app.enableCors({
     origin: (origin, callback) => {
       if (!origin) return callback(null, true);
@@ -77,7 +77,7 @@ async function bootstrap() {
       if (ALLOWED_ORIGINS.has(cleanOrigin) || cleanOrigin.endsWith('.hostingersite.com')) {
         return callback(null, true);
       }
-      return callback(new Error('Origin not allowed by CORS'), false);
+      return callback(null, false);
     },
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     credentials: true,

@@ -170,10 +170,10 @@ export class EnquiriesService {
 
     if (query.search) {
       where.OR = [
-        { referenceNumber: { contains: query.search, mode: 'insensitive' } },
-        { customerName: { contains: query.search, mode: 'insensitive' } },
-        { customerPhone: { contains: query.search, mode: 'insensitive' } },
-        { customerCity: { contains: query.search, mode: 'insensitive' } },
+        { referenceNumber: { contains: query.search } },
+        { customerName: { contains: query.search } },
+        { customerPhone: { contains: query.search } },
+        { customerCity: { contains: query.search } },
       ];
     }
 

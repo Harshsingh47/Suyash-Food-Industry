@@ -16,8 +16,8 @@ export class InventoryService {
 
     if (query.search) {
       where.OR = [
-        { name: { contains: query.search, mode: 'insensitive' } },
-        { sku: { contains: query.search, mode: 'insensitive' } },
+        { name: { contains: query.search } },
+        { sku: { contains: query.search } },
       ];
     }
 

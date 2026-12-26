@@ -27,10 +27,11 @@ async function bootstrap() {
     app.enableCors({
       origin: (origin, callback) => {
         if (!origin) return callback(null, true);
-        if (ALLOWED_ORIGINS.has(origin.replace(/\/+$/, ''))) {
+        const cleanOrigin = origin.replace(/\/+$/, '');
+        if (ALLOWED_ORIGINS.has(cleanOrigin) || cleanOrigin.endsWith('.hostingersite.com')) {
           return callback(null, true);
         }
-        return callback(new Error('Origin not allowed by CORS'), false);
+        return callback(null, false);
       },
       methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
       credentials: true,

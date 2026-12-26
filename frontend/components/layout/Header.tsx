@@ -16,6 +16,7 @@ import { fetchApi } from '@/lib/api';
 
 interface HeaderProps {
   whatsappNumber?: string;
+  initialCategories?: any[];
 }
 
 const DEFAULT_CATEGORIES = [
@@ -28,26 +29,32 @@ const DEFAULT_CATEGORIES = [
   { name: 'Wellness & Superfood Range', slug: 'wellness-superfood-range', count: 2 },
 ];
 
-export default function Header({ whatsappNumber = '+919805565679' }: HeaderProps) {
+function mapCategories(list: any[]) {
+  return list.map((c: any) => ({
+    name: c.name,
+    slug: c.slug,
+    count: typeof c._count?.products === 'number' ? c._count.products : c.count || 0,
+  }));
+}
+
+export default function Header({ whatsappNumber = '+919805565679', initialCategories }: HeaderProps) {
   const pathname = usePathname();
   const { totalCount, setIsDrawerOpen } = useEnquiry();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [categoryDropdown, setCategoryDropdown] = useState(false);
-  const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
+  const hasServerCats = Array.isArray(initialCategories) && initialCategories.length > 0;
+  const [categories, setCategories] = useState(() =>
+    hasServerCats ? mapCategories(initialCategories!) : DEFAULT_CATEGORIES
+  );
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (hasServerCats) return;
     let mounted = true;
     fetchApi('/categories')
       .then((res) => {
         if (!mounted || !Array.isArray(res) || res.length === 0) return;
-        setCategories(
-          res.map((c: any) => ({
-            name: c.name,
-            slug: c.slug,
-            count: typeof c._count?.products === 'number' ? c._count.products : 0,
-          }))
-        );
+        setCategories(mapCategories(res));
       })
       .catch(() => {
         // Keep fallback categories cleanly
@@ -55,7 +62,7 @@ export default function Header({ whatsappNumber = '+919805565679' }: HeaderProps
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [hasServerCats]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

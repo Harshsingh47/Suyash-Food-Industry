@@ -13,6 +13,7 @@ import ProductCard from '@/components/product/ProductCard';
 import ComboSection from '@/components/product/ComboSection';
 import QuickViewModal from '@/components/product/QuickViewModal';
 import PageHeader from '@/components/layout/PageHeader';
+import { fetchApi } from '@/lib/api';
 
 interface ShopClientProps {
   initialProducts: any[];
@@ -31,10 +32,37 @@ export default function ShopClient({
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const products = initialProducts;
-  const categories = initialCategories;
-  const brands = initialBrands;
-  const combos = initialCombos;
+  const [products, setProducts] = useState<any[]>(initialProducts);
+  const [categories, setCategories] = useState<any[]>(initialCategories);
+  const [brands, setBrands] = useState<any[]>(initialBrands);
+  const [combos, setCombos] = useState<any[]>(initialCombos);
+  const [isRecovering, setIsRecovering] = useState(false);
+
+  // If ISR built/cached empty data during a backend restart, recover automatically on mount
+  useEffect(() => {
+    if (initialProducts.length > 0) return;
+    let active = true;
+    setIsRecovering(true);
+    Promise.all([
+      fetchApi('/products?limit=100').catch(() => null),
+      fetchApi('/categories').catch(() => null),
+      fetchApi('/brands').catch(() => null),
+      fetchApi('/offers/combos').catch(() => null),
+    ])
+      .then(([prodRes, catRes, brandRes, combosRes]) => {
+        if (!active) return;
+        if (prodRes?.data?.length) setProducts(prodRes.data);
+        if (Array.isArray(catRes) && catRes.length) setCategories(catRes);
+        if (Array.isArray(brandRes) && brandRes.length) setBrands(brandRes);
+        if (Array.isArray(combosRes) && combosRes.length) setCombos(combosRes);
+      })
+      .finally(() => {
+        if (active) setIsRecovering(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [initialProducts.length]);
 
   const [searchQuery, setSearchQuery] = useState(
     () => searchParams.get('q') || ''
@@ -346,7 +374,13 @@ export default function ShopClient({
               <ComboSection combos={combos} variant="shop" />
             )}
 
-            {sortedProducts.length === 0 ? (
+            {isRecovering && sortedProducts.length === 0 ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-5">
+                {[...Array(8)].map((_, i) => (
+                  <div key={i} className="bg-white/90 rounded-2xl border border-beige/80 h-64 animate-pulse" />
+                ))}
+              </div>
+            ) : sortedProducts.length === 0 ? (
               <div className="bg-white rounded-2xl border border-beige p-12 text-center space-y-4 shadow-card">
                 <ShoppingBag className="w-12 h-12 text-charcoal/30 mx-auto" />
                 <h3 className="font-serif font-bold text-lg text-forest">No Products Found</h3>

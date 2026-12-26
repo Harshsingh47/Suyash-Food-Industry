@@ -4,12 +4,15 @@ import AnnouncementBar from '@/components/layout/AnnouncementBar';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { MessageCircle } from 'lucide-react';
+import { fetchApi } from '@/lib/api';
 
-export default function PublicLayout({
+export default async function PublicLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const initialCategories = await fetchApi('/categories').catch(() => []);
+
   return (
     <div className="flex flex-col min-h-screen relative bg-[#F7F5EE] overflow-x-clip selection:bg-forest selection:text-white">
       <a
@@ -35,7 +38,7 @@ export default function PublicLayout({
 
       <div className="relative z-10 flex flex-col min-h-screen">
         <AnnouncementBar />
-        <Header />
+        <Header initialCategories={initialCategories} />
         <main id="main-content" className="flex-1">
           {children}
         </main>
