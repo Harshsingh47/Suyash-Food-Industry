@@ -1,21 +1,28 @@
 import { Injectable, OnModuleInit, OnModuleDestroy, Logger } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
-import { existsSync, readFileSync } from 'fs';
-import * as path from 'path';
+import { MYSQL_DDL_STATEMENTS } from './mysql-ddl';
 import { runSeed } from './seed-data';
 
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PrismaService.name);
+  public dbStatus: {
+    connected: boolean;
+    tablesReady: boolean;
+    autoSeeded: boolean;
+    note: string;
+  } = {
+    connected: false,
+    tablesReady: false,
+    autoSeeded: false,
+    note: 'initializing',
+  };
 
-  private resolveSchemaSqlPath(): string | null {
-    const candidates = [
-      path.join(process.cwd(), 'prisma', 'mysql-schema.sql'),
-      path.join(process.cwd(), 'backend', 'prisma', 'mysql-schema.sql'),
-      path.join(__dirname, '..', '..', '..', 'prisma', 'mysql-schema.sql'),
-      path.join(__dirname, '..', '..', 'prisma', 'mysql-schema.sql'),
-    ];
-    return candidates.find((p) => existsSync(p)) || null;
+  private sanitizeMessage(msg: string): string {
+    return msg
+      .replace(/mysql:\/\/[^\s'"]+/gi, 'mysql://***')
+      .replace(/postgresql:\/\/[^\s'"]+/gi, 'postgresql://***')
+      .slice(0, 220);
   }
 
   private async ensureMysqlTablesExist() {
@@ -23,45 +30,31 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
       `SELECT COUNT(*) AS cnt FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'Product'`,
     );
     const exists = Number(rows?.[0]?.cnt || 0) > 0;
-    if (exists) return;
-
-    const sqlPath = this.resolveSchemaSqlPath();
-    if (!sqlPath) {
-      this.logger.warn('mysql-schema.sql not found; run `npx prisma db push` manually.');
+    if (exists) {
+      this.dbStatus.tablesReady = true;
       return;
     }
 
-    this.logger.log(`Product table missing — creating MySQL tables from ${sqlPath}...`);
-    const rawSql = readFileSync(sqlPath, 'utf8');
-    const statements = rawSql
-      .split(';')
-      .map((chunk) =>
-        chunk
-          .split(/\r?\n/)
-          .filter((line) => !line.trim().startsWith('--'))
-          .join('\n')
-          .trim(),
-      )
-      .filter(Boolean);
-
-    for (const stmt of statements) {
-      const safeStmt = stmt.replace(/^CREATE TABLE `/i, 'CREATE TABLE IF NOT EXISTS `');
+    this.logger.log(`Product table missing — creating MySQL tables (${MYSQL_DDL_STATEMENTS.length} statements)...`);
+    for (const stmt of MYSQL_DDL_STATEMENTS) {
       try {
-        await this.$executeRawUnsafe(safeStmt);
+        await this.$executeRawUnsafe(stmt);
       } catch (stmtErr: any) {
-        // Ignore duplicate constraint/index errors if partially initialized
-        const msg = String(stmtErr?.message || '');
-        if (!msg.includes('Duplicate') && !msg.includes('already exists')) {
+        const msg = String(stmtErr?.message || '').toLowerCase();
+        if (!msg.includes('duplicate') && !msg.includes('already exists')) {
           throw stmtErr;
         }
       }
     }
+    this.dbStatus.tablesReady = true;
     this.logger.log('MySQL schema tables created successfully.');
   }
 
   async onModuleInit() {
     try {
       await this.$connect();
+      this.dbStatus.connected = true;
+
       await this.ensureMysqlTablesExist();
 
       if (process.env.AUTO_SEED !== 'false') {
@@ -72,12 +65,14 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
         if (catCount === 0 && prodCount === 0) {
           this.logger.log('Empty database detected — running initial catalog seed...');
           await runSeed(this);
+          this.dbStatus.autoSeeded = true;
         }
       }
+      this.dbStatus.note = 'ready';
     } catch (err: any) {
-      this.logger.error(
-        `Database initialization warning (server remains running): ${err?.message || err}`,
-      );
+      const safe = this.sanitizeMessage(String(err?.message || err));
+      this.dbStatus.note = `init_error: ${safe}`;
+      this.logger.error(`Database initialization warning (server remains running): ${safe}`);
     }
   }
 

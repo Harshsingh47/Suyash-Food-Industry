@@ -1,8 +1,11 @@
 import { Controller, Get, Req, Res } from '@nestjs/common';
 import { Request, Response } from 'express';
+import { PrismaService } from './prisma/prisma.service';
 
 @Controller()
 export class AppController {
+  constructor(private readonly prisma: PrismaService) {}
+
   @Get()
   getRoot(@Req() req: Request, @Res() res: Response) {
     const acceptsHtml = req.headers.accept?.includes('text/html');
@@ -67,6 +70,7 @@ export class AppController {
       status: 'online',
       service: 'Suyash Food Industries API',
       database: 'Hostinger MySQL',
+      dbStatus: this.prisma.dbStatus,
       endpoints: {
         products: '/api/products',
         categories: '/api/categories',
