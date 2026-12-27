@@ -4,7 +4,7 @@ import { fetchApi } from '@/lib/api';
 import { SITE_URL } from '@/lib/seo';
 import ShopClient from './ShopClient';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Shop Authentic Himalayan Produce | Suyash Food Industries',

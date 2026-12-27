@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { X, MessageCircle, ShoppingBag, Plus, Minus, Check, ShieldCheck } from 'lucide-react';
 import { useEnquiry } from '@/context/EnquiryContext';
 import { buildWhatsAppUrl } from '@/lib/api';
+import ProductImageFallback from './ProductImageFallback';
 
 interface QuickViewModalProps {
   product: any | null;
@@ -44,7 +45,7 @@ export default function QuickViewModal({
   };
 
   const effectivePrice = selectedVar.salePrice || selectedVar.regularPrice || product.salePrice || product.regularPrice;
-  const mainImage = product.images?.[0]?.url || '/images/products/lal-chawal-suyash-food-industries.jpeg';
+  const mainImage = product.images?.[0]?.url || '';
 
   const waText = `Hello Suyash Food Industries,\n\nI would like to enquire about:\nProduct: *${product.name}*\nSKU: *${product.sku}*\nSize: *${selectedVar.weight || selectedVar.name}*\nQuantity: *${quantity}*\nPrice: *₹${effectivePrice}*\n\nPlease confirm availability and details.`;
   const waLink = buildWhatsAppUrl(businessWhatsApp, waText);
@@ -94,12 +95,16 @@ export default function QuickViewModal({
 
         {/* Product Image */}
         <div className="md:w-1/2 aspect-square relative bg-cream/40">
-          <Image
-            src={mainImage}
-            alt={product.name}
-            fill
-            className="object-cover"
-          />
+          {mainImage ? (
+            <Image
+              src={mainImage}
+              alt={product.name}
+              fill
+              className="object-cover"
+            />
+          ) : (
+            <ProductImageFallback />
+          )}
         </div>
 
         {/* Product Information */}

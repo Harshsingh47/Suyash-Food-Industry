@@ -6,7 +6,7 @@ import ProductDetailClient from './ProductDetailClient';
 import { ApiError, fetchApi } from '@/lib/api';
 import { SITE_URL, buildProductSchema, buildBreadcrumbSchema } from '@/lib/seo';
 
-export const revalidate = 120;
+export const dynamic = 'force-dynamic';
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;

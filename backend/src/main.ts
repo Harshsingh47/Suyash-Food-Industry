@@ -55,7 +55,7 @@ async function bootstrap() {
       }
     }
 
-    // Add short public edge caching on non-authenticated GET catalog reads
+    // Keep public catalog API responses fresh across edge/SSR reads
     if (
       req.method === 'GET' &&
       !req.headers.authorization &&
@@ -63,7 +63,7 @@ async function bootstrap() {
         req.path || '',
       )
     ) {
-      res.setHeader('Cache-Control', 'public, max-age=30, s-maxage=60, stale-while-revalidate=300');
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     }
 
     next();

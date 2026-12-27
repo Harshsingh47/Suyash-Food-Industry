@@ -40,10 +40,10 @@ export async function fetchApi<T = any>(endpoint: string, options: RequestInit =
 
   if (options.cache) {
     fetchOptions.cache = options.cache;
-  } else if (isMutationOrAuth) {
+  } else if ((options as any)?.next) {
+    (fetchOptions as any).next = (options as any).next;
+  } else {
     fetchOptions.cache = 'no-store';
-  } else if (!(options as any)?.next) {
-    (fetchOptions as any).next = { revalidate: 120 };
   }
 
   const maxAttempts = method === 'GET' ? 3 : 1;

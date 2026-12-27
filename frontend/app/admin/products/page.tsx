@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { fetchApi } from '@/lib/api';
 import ImageUpload from '@/components/admin/ImageUpload';
+import ProductImageFallback from '@/components/product/ProductImageFallback';
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<any[]>([]);
@@ -267,12 +268,16 @@ export default function AdminProductsPage() {
             </thead>
             <tbody className="divide-y divide-beige/60">
               {filteredProducts.map((p) => {
-                const img = p.images?.[0]?.url || '/images/products/lal-chawal-suyash-food-industries.jpeg';
+                const img = p.images?.[0]?.url || '';
                 return (
                   <tr key={p.id} className="hover:bg-cream/20 transition">
                     <td className="p-3.5 flex items-center gap-3 min-w-[200px]">
                       <div className="w-10 h-10 relative rounded-lg overflow-hidden bg-cream flex-shrink-0 border border-beige">
-                        <Image src={img} alt={p.name} fill className="object-cover" />
+                        {img ? (
+                          <Image src={img} alt={p.name} fill className="object-cover" />
+                        ) : (
+                          <ProductImageFallback compact />
+                        )}
                       </div>
                       <div>
                         <span className="font-bold text-forest block truncate max-w-[180px]">{p.name}</span>

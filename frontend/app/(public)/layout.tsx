@@ -6,6 +6,8 @@ import Footer from '@/components/layout/Footer';
 import { MessageCircle } from 'lucide-react';
 import { fetchApi } from '@/lib/api';
 
+export const dynamic = 'force-dynamic';
+
 export default async function PublicLayout({
   children,
 }: {

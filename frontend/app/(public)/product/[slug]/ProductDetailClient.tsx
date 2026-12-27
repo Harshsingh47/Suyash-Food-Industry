@@ -19,6 +19,7 @@ import {
 import { useEnquiry } from '@/context/EnquiryContext';
 import { buildWhatsAppUrl } from '@/lib/api';
 import ProductCard from '@/components/product/ProductCard';
+import ProductImageFallback from '@/components/product/ProductImageFallback';
 
 interface ProductDetailClientProps {
   product: any;
@@ -36,11 +37,9 @@ export default function ProductDetailClient({
   const [addedSuccess, setAddedSuccess] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
-  const images = product.images && product.images.length > 0 
-    ? product.images 
-    : [{ url: '/images/products/lal-chawal-suyash-food-industries.jpeg', altText: product.name }];
+  const images = product.images && product.images.length > 0 ? product.images : [];
 
-  const currentImage = images[activeImageIndex]?.url || images[0]?.url;
+  const currentImage = images[activeImageIndex]?.url || images[0]?.url || '';
 
   const selectedVar = variations[selectedVariationIndex] || {
     name: 'Standard',
@@ -87,13 +86,17 @@ export default function ProductDetailClient({
         {/* Left: Product Images & Thumbnails */}
         <div className="lg:col-span-6 space-y-4">
           <div className="aspect-square relative rounded-2xl overflow-hidden bg-cream/30 border border-beige/60 shadow-xs">
-            <Image
-              src={currentImage}
-              alt={product.name}
-              fill
-              priority
-              className="object-cover"
-            />
+            {currentImage ? (
+              <Image
+                src={currentImage}
+                alt={product.name}
+                fill
+                priority
+                className="object-cover"
+              />
+            ) : (
+              <ProductImageFallback />
+            )}
             {hasDiscount && (
               <span className="absolute top-4 left-4 bg-terracotta text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">
                 {discountPercent}% OFF

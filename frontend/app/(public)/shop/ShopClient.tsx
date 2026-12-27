@@ -38,6 +38,13 @@ export default function ShopClient({
   const [combos, setCombos] = useState<any[]>(initialCombos);
   const [isRecovering, setIsRecovering] = useState(false);
 
+  useEffect(() => {
+    setProducts(initialProducts);
+    setCategories(initialCategories);
+    setBrands(initialBrands);
+    setCombos(initialCombos);
+  }, [initialProducts, initialCategories, initialBrands, initialCombos]);
+
   // If ISR built/cached empty data during a backend restart, recover automatically on mount
   useEffect(() => {
     if (initialProducts.length > 0) return;

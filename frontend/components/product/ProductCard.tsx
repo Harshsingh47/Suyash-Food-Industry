@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { MessageCircle, ShoppingBag, Eye, Check, Sparkles } from 'lucide-react';
 import { useEnquiry } from '@/context/EnquiryContext';
 import { buildWhatsAppUrl } from '@/lib/api';
+import ProductImageFallback from './ProductImageFallback';
 
 export interface ProductCardProps {
   product: {
@@ -36,7 +37,7 @@ export default function ProductCard({
   const { addItem } = useEnquiry();
   const [addedAnimation, setAddedAnimation] = useState(false);
 
-  const mainImage = product.images?.[0]?.url || '/images/products/lal-chawal-suyash-food-industries.jpeg';
+  const mainImage = product.images?.[0]?.url || '';
   const effectivePrice = product.salePrice && product.salePrice < product.regularPrice ? product.salePrice : product.regularPrice;
   const hasDiscount = product.salePrice && product.salePrice < product.regularPrice;
   const discountPercent = hasDiscount
@@ -76,13 +77,17 @@ export default function ProductCard({
       {/* Compact Image Container with Badges */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-cream/40">
         <Link href={`/product/${product.slug}`} prefetch={false} className="block w-full h-full">
-          <Image
-            src={mainImage}
-            alt={product.name}
-            fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-cover group-hover:scale-105 transition-transform duration-500"
-          />
+          {mainImage ? (
+            <Image
+              src={mainImage}
+              alt={product.name}
+              fill
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              className="object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          ) : (
+            <ProductImageFallback />
+          )}
         </Link>
 
         {/* Badges Overlay */}

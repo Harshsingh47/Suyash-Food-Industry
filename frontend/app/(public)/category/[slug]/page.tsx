@@ -8,7 +8,7 @@ import PageHeader from '@/components/layout/PageHeader';
 import { ApiError, fetchApi } from '@/lib/api';
 import { SITE_URL, buildBreadcrumbSchema } from '@/lib/seo';
 
-export const revalidate = 120;
+export const dynamic = 'force-dynamic';
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
