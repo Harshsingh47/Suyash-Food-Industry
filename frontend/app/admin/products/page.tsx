@@ -501,26 +501,31 @@ export default function AdminProductsPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-6 pt-2">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={formData.isFeatured}
-                      onChange={(e) => setFormData({ ...formData, isFeatured: e.target.checked })}
-                      className="w-4 h-4 text-forest rounded"
-                    />
-                    <span>Mark as Featured Product</span>
-                  </label>
+                <div className="space-y-1.5 pt-2">
+                  <div className="flex flex-wrap items-center gap-6">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={formData.isFeatured}
+                        onChange={(e) => setFormData({ ...formData, isFeatured: e.target.checked })}
+                        className="w-4 h-4 text-forest rounded"
+                      />
+                      <span>Mark as Featured Product (Homepage)</span>
+                    </label>
 
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={formData.isBestSeller}
-                      onChange={(e) => setFormData({ ...formData, isBestSeller: e.target.checked })}
-                      className="w-4 h-4 text-forest rounded"
-                    />
-                    <span>Mark as Best Seller</span>
-                  </label>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={formData.isBestSeller}
+                        onChange={(e) => setFormData({ ...formData, isBestSeller: e.target.checked })}
+                        className="w-4 h-4 text-forest rounded"
+                      />
+                      <span>Mark as Best Seller (Homepage)</span>
+                    </label>
+                  </div>
+                  <p className="text-[11px] text-charcoal/55">
+                    All saved products appear on Shop Catalogue and their Category page right away; tick Featured or Best Seller to showcase on the Homepage.
+                  </p>
                 </div>
 
                 {/* Search Engine Optimization (SEO) & Google SERP Preview */}

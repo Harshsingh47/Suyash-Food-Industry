@@ -24,7 +24,7 @@ import HeroCarousel from '@/components/hero/HeroCarousel';
 import { fetchApi } from '@/lib/api';
 import { SITE_URL, buildOrganizationSchema, buildWebSiteSchema } from '@/lib/seo';
 
-export const revalidate = 120;
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'Suyash Food Industries | Pure Himalayan Organic Produce, Apricot Oils & Desi Ghee',

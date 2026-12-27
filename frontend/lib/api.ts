@@ -86,7 +86,19 @@ export async function fetchApi<T = any>(endpoint: string, options: RequestInit =
         throw apiErr;
       }
 
-      return await res.json();
+      const json = await res.json();
+      if (
+        typeof window !== 'undefined' &&
+        method !== 'GET' &&
+        headers['Authorization'] &&
+        !cleanEndpoint.startsWith('/auth/')
+      ) {
+        fetch('/api/revalidate', {
+          method: 'POST',
+          headers: { Authorization: headers['Authorization'] },
+        }).catch(() => null);
+      }
+      return json;
     } catch (error: any) {
       lastError = error;
       if (error instanceof ApiError && !RETRYABLE_STATUSES.has(error.status)) {

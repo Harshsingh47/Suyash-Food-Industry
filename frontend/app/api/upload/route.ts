@@ -2,9 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { writeFile, mkdir } from 'fs/promises';
 import path from 'path';
-
-const RAW_API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
-const API_BASE_URL = RAW_API_URL.replace(/\/+$/, '');
+import { verifyAdminAuth } from '@/lib/admin-auth';
 
 // Configure Neon S3 client if credentials exist
 const s3Endpoint = process.env.AWS_ENDPOINT_URL_S3;
@@ -26,26 +24,6 @@ const s3 = hasNeonStorage
       },
     })
   : null;
-
-async function verifyAdminAuth(req: NextRequest): Promise<boolean> {
-  const authHeader = req.headers.get('authorization');
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return false;
-  }
-
-  try {
-    const profileRes = await fetch(`${API_BASE_URL}/auth/profile`, {
-      method: 'GET',
-      headers: { Authorization: authHeader },
-      cache: 'no-store',
-    });
-    if (!profileRes.ok) return false;
-    const user = await profileRes.json();
-    return user?.role === 'SUPER_ADMIN' || user?.role === 'MANAGER';
-  } catch {
-    return false;
-  }
-}
 
 export async function POST(req: NextRequest) {
   try {
